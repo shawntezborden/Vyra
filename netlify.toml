@@ -1,0 +1,8 @@
+# Netlify settings. The site is plain files, so there is nothing to build.
+# The payment functions in netlify/functions only go live with a Git or Netlify CLI deploy
+# (netlify deploy --build --prod), not with drag and drop. See README.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
