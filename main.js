@@ -12,7 +12,7 @@ const STRIPE_KEYS = {
   test: 'pk_test_51UkShU0RKKbCMsC5zNgnnmvunovdf42EyihMLFWEx8YrmpYlWo1DTr5oURQNxBAmhlBHtwiOQZhnZGI29w3pILxn00Juphdu4J',
   live: 'pk_live_51UkShU0RKKbCMsC5iu8ozjwG0N8aUIMShHhCujpJeUBdIoKHnkKinqatnjua08eL3tJcp8FrqiUGJdRQX5V61tF800iwb97lvy',
 };
-const STRIPE_MODE = 'test';
+const STRIPE_MODE = 'live';
 const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
 
 (() => {
