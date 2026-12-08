@@ -4,6 +4,7 @@ A plain HTML, CSS and JavaScript site with two small server functions for paymen
 
 ```
 index.html      the homepage
+thanks.html     order confirmation page people land on after paying
 start.html      Start a project page: photos and videos priced by quantity, Ads, More information panels, and a separate form for each (photos, videos, ads, general)
 styles.css      all styling (colors and fonts are at the top)
 main.js         Stripe key and booking link, menu, work strip, niche tabs, videos, before/after slider, forms, payment step
@@ -20,7 +21,7 @@ assets/work     portfolio photos and videos
 2. **Fill in ad results.** In `index.html`, search for `[` and replace every bracket (`[ROAS]`, `[Spend]`, `[Business]` and so on) with real campaign numbers. Delete a card if you don't have a third result yet.
 3. **Add your links.** Search `index.html` for `href="#"`: the Instagram DM link in the last section and the social links in the footer.
 4. **Hook up booking.** Every call to action on the site says "Start a project" and goes to `start.html`. Paste your booking link (Calendly, Cal.com or a GoHighLevel calendar) into `BOOKING_URL` at the top of `main.js`: people who send the Ads form then go straight to it to pick a time, and the general project form shows a "Pick a time for your call" button. Left empty, both show a thank-you that says you'll reach out.
-5. **Turn on payments (Stripe, right on the page).** After someone sends the photos or videos form, Stripe's payment form opens in the same spot, charges the exact total from the quantity counter, and shows "Payment received" without leaving the site. Cards, Apple Pay, Google Pay and Link work through Stripe.
+5. **Turn on payments (Stripe, right on the page).** After someone sends the photos or videos form, Stripe's payment form opens in the same spot and charges the exact total from the quantity counter. Once they pay, they land on `thanks.html`, which tells them to expect an email or call to verify their order and that it's done within 72 hours. Cards, Apple Pay, Google Pay and Link work through Stripe.
    - Make a Stripe account at stripe.com. In the Stripe Dashboard, go to Developers, then API keys.
    - Both of your **publishable keys** are already in `STRIPE_KEYS` at the top of `main.js`. `STRIPE_MODE` picks which one the site uses: it's set to `'test'` for now.
    - In Netlify, go to Site configuration, then Environment variables, and add `STRIPE_SECRET_KEY` with the **secret key** (`sk_test_...` or `sk_live_...`). Never put the secret key in any file.

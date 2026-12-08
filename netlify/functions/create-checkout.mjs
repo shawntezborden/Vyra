@@ -72,7 +72,7 @@ export default async (req) => {
     metadata: details,
     payment_intent_data: { description: `Vyra ${order}`, metadata: details },
     redirect_on_completion: 'if_required',
-    return_url: `${site}/start.html?paid=${input.key}&session_id={CHECKOUT_SESSION_ID}`,
+    return_url: `${site}/thanks.html?order=${input.key}&session_id={CHECKOUT_SESSION_ID}`,
   });
 
   const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
@@ -89,5 +89,5 @@ export default async (req) => {
     console.error('Stripe error', res.status, session.error && session.error.message);
     return json({ error: 'stripe-error' }, 502);
   }
-  return json({ clientSecret: session.client_secret });
+  return json({ clientSecret: session.client_secret, sessionId: session.id });
 };

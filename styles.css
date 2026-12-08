@@ -340,7 +340,7 @@ form .btn { align-self: flex-start; padding: 0 28px; }
 /* start a project page */
 .brief { padding: clamp(48px, 7vw, 88px) 0 var(--section); }
 .brief-wrap { display: flex; flex-direction: column; gap: 40px; max-width: 860px; }
-.brief-head h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1.02; font-weight: 400; letter-spacing: -0.045em; text-wrap: balance; }
+.brief-head h1, .done-wrap h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1.02; font-weight: 400; letter-spacing: -0.045em; text-wrap: balance; }
 .brief-form { display: flex; flex-direction: column; gap: 16px; }
 .brief-step { border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(22px, 3vw, 36px); display: flex; flex-direction: column; gap: 22px; background: var(--white); min-width: 0; margin: 0; }
 .step-head { display: flex; align-items: baseline; gap: 14px; padding: 0; font-size: inherit; font-weight: 400; }
@@ -357,8 +357,13 @@ form .btn { align-self: flex-start; padding: 0 28px; }
 .choice-title { font-size: 16px; font-weight: 500; }
 .choice-note { font-size: 14px; line-height: 1.45; color: var(--muted); }
 .brief-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding-top: 8px; }
-.brief .thanks, .brief .paid { border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 3vw, 36px); }
-.paid { display: flex; flex-direction: column; gap: 10px; outline: none; }
+.brief .thanks { border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 3vw, 36px); }
+.done { min-height: calc(100vh - 240px); display: flex; align-items: center; }
+.done-wrap { max-width: 760px; display: flex; flex-direction: column; gap: 18px; }
+.done-wrap .contact-mark { margin-bottom: 4px; }
+.done-wrap .cta-row { margin-top: 10px; }
+.done-order { max-width: 560px; }
+.done-paid { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pay-step { display: flex; flex-direction: column; gap: 16px; }
 .pay-box { min-height: 420px; border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(10px, 2vw, 18px); background: var(--white); }
 .pkg.is-locked .stepper, .pkg.is-locked .pkg-buy { opacity: .5; }
@@ -425,7 +430,6 @@ form .btn { align-self: flex-start; padding: 0 28px; }
 .order-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; border-radius: 14px; background: #F2F2F3; font-size: 15px; color: var(--text); }
 .link-btn { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:hover { color: var(--body); }
-.paid-banner { padding: 14px 0; background: var(--gray); border-bottom: 1px solid var(--line-2); font-size: 15px; color: var(--text); }
 .brief-second { padding-top: 0; }
 .qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .qty-label { font-size: 14px; font-weight: 500; color: var(--text); }

@@ -117,14 +117,6 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
     showForm(el.dataset.openForm, true);
   }));
   // After paying, Stripe sends buyers back to start.html?paid=photos (or videos): show the confirmation
-  const paidBanner = document.querySelector('.paid-banner');
-  const returnSession = new URLSearchParams(window.location.search).get('session_id');
-  if (paidBanner && returnSession) {
-    fetch('/.netlify/functions/checkout-status?session_id=' + encodeURIComponent(returnSession))
-      .then((r) => (r.ok ? r.json() : null))
-      .then((s) => { if (s && s.status === 'complete') paidBanner.hidden = false; })
-      .catch(() => {});
-  }
 
   // Checkbox groups that need at least one box ticked (the form can't be sent until one is)
   document.querySelectorAll('[data-required-group]').forEach((group) => {
@@ -209,6 +201,7 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
   }));
 
   // Stripe: after the photo or video order form is sent, Stripe's payment form opens in its place.
+  // Once paid, the buyer goes to the order confirmation page (thanks.html).
   // The total is worked out again on the server (netlify/functions/create-checkout.mjs), so it can't be changed here.
   let stripeReady = null;
   const getStripe = () => {
@@ -244,7 +237,7 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
   };
   const startPayment = async (form) => {
     const key = form.dataset.key, panel = form.closest('.form-panel'), o = orders[key];
-    const pay = panel.querySelector('.pay-step'), paid = panel.querySelector('.paid');
+    const pay = panel.querySelector('.pay-step');
     const fd = new FormData(form);
     const stripe = await getStripe();
     const res = await fetch('/.netlify/functions/create-checkout', {
@@ -263,10 +256,7 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
       fetchClientSecret: async () => data.clientSecret,
       onComplete: () => {
         closePayment(key);
-        pay.hidden = true;
-        paid.hidden = false;
-        paid.focus();
-        paid.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+        window.location.href = 'thanks.html?order=' + key + (data.sessionId ? '&session_id=' + encodeURIComponent(data.sessionId) : '');
       },
     });
     closePayment(key);
@@ -286,6 +276,31 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
     form.querySelector('button[type="submit"]').disabled = false;
     form.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
   }));
+
+  // Order confirmation page (thanks.html): photos or videos wording, and the order once Stripe confirms it was paid
+  const doneText = document.querySelector('[data-done-text]');
+  if (doneText) {
+    const q = new URLSearchParams(window.location.search);
+    const what = q.get('order') === 'photos' ? 'photos' : q.get('order') === 'videos' ? 'videos' : '';
+    if (what) doneText.textContent = 'Expect an email or call from us to verify your ' + what + ". Once they're verified, we'll have them done for you within 72 hours.";
+    const sid = q.get('session_id');
+    if (sid) {
+      fetch('/.netlify/functions/checkout-status?session_id=' + encodeURIComponent(sid))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((s) => {
+          if (!s) return;
+          if (s.status === 'complete' && s.order) {
+            document.querySelector('[data-done-summary]').textContent = s.order + (s.total ? ' · ' + s.total : '');
+            document.querySelector('[data-done-order]').hidden = false;
+          } else if (s.status === 'open') {
+            document.querySelector('[data-done-eyebrow]').textContent = 'Not paid yet';
+            document.querySelector('[data-done-title]').textContent = "Payment didn't go through.";
+            doneText.textContent = 'Nothing was charged. Your details came through, so you can go back and try paying again.';
+          }
+        })
+        .catch(() => {});
+    }
+  }
 
   // Start page: "More information" panels with what we make and examples
   const infoBtns = Array.from(document.querySelectorAll('.pkg-info-btn'));

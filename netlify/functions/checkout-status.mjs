@@ -1,5 +1,4 @@
-// Tells the page whether a Checkout Session was paid, for buyers Stripe sends back to start.html
-// (some payment methods finish on another page and come back with ?session_id=...).
+// Tells the order confirmation page (thanks.html) whether a Checkout Session was paid, and what was ordered.
 const STRIPE_VERSION = '2026-10-28.endive';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -13,5 +12,6 @@ export default async (req) => {
   });
   const session = await res.json().catch(() => ({}));
   if (!res.ok) return json({ error: 'stripe-error' }, 502);
-  return json({ status: session.status, payment_status: session.payment_status });
+  const meta = session.metadata || {};
+  return json({ status: session.status, payment_status: session.payment_status, order: meta.order || '', total: meta.total || '' });
 };

@@ -49,9 +49,6 @@
 </header>
 
 <main id="main">
-  <div class="paid-banner" role="status" hidden>
-    <div class="container"><p><strong>Payment received.</strong> Thanks, we have your order details and we'll be in touch to get started.</p></div>
-  </div>
   <section class="brief">
     <div class="container stack-lg">
       <div class="brief-head stack-sm narrow-lg">
@@ -60,7 +57,7 @@
         <p class="sub">Buy photos and videos right here, or start consulting and we'll build the plan with you. Ads start with a call.</p>
       </div>
 
-      <!-- Checkout links for each package go in CHECKOUT at the top of main.js -->
+      <!-- Prices: data-unit and data-bulk-unit on each card. Keep them in step with PRICES in netlify/functions/create-checkout.mjs -->
       <div class="pkgs">
         <article class="pkg" data-key="photos" data-name="Photos" data-service="Product and service photos" data-unit="50" data-bulk-unit="40" data-bulk-from="3" data-max="20">
           <div class="stack-xs">
@@ -293,10 +290,6 @@
           <div class="pay-box"></div>
           <p class="cta-note">Secure payment by Stripe. Your card details go straight to Stripe, not through this site.</p>
         </div>
-        <div class="paid" hidden tabindex="-1">
-          <p class="thanks-title">Payment received.</p>
-          <p class="sub-sm">Thanks, we have your order details and we'll be in touch to get started. <a class="link" href="index.html">Back to the site</a></p>
-        </div>
         <div class="thanks" hidden tabindex="-1">
           <p class="thanks-title">Got your order details.</p>
           <p class="sub-sm">We&#x27;ll reach out to finish your order. <a class="link" href="index.html">Back to the site</a></p>
@@ -382,10 +375,6 @@
           <div class="order-line"><p>Paying for: <strong data-summary="videos"></strong></p><button type="button" class="link-btn" data-edit-order>Change order</button></div>
           <div class="pay-box"></div>
           <p class="cta-note">Secure payment by Stripe. Your card details go straight to Stripe, not through this site.</p>
-        </div>
-        <div class="paid" hidden tabindex="-1">
-          <p class="thanks-title">Payment received.</p>
-          <p class="sub-sm">Thanks, we have your order details and we'll be in touch to get started. <a class="link" href="index.html">Back to the site</a></p>
         </div>
         <div class="thanks" hidden tabindex="-1">
           <p class="thanks-title">Got your order details.</p>
