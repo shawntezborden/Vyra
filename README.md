@@ -43,6 +43,6 @@ Use Netlify, because the forms and the payment functions run there.
 ## Editing
 
 - **Copy:** plain text in `index.html` (sections are marked with comments like `<!-- SERVICES -->`).
-- **Featured work:** the E-com brands panel opens with a featured block (marked `<!-- FEATURED -->`): a wide 16:9 video with a Sound button, then four 4:5 photos. The first real piece there is the Vyra jersey ad (`video-jersey-ad.mp4`, `jersey-*.jpg`). To feature work in another niche, copy the block into that niche's panel.
+- **Featured work:** the E-com brands panel opens with a featured block (marked `<!-- FEATURED -->`): a wide 16:9 video, then four 4:5 photos. The video (`data-sound` in `index.html`) plays only while it's fully on screen and pauses when it isn't. It plays with sound wherever the browser allows; browsers block sound until a visitor has clicked or tapped the page, so until then it plays silently and their first click or tap while it's in view turns the sound on. Its Mute / Sound on button overrides both. The first real piece there is the Vyra jersey ad (`video-jersey-ad.mp4`, `jersey-*.jpg`). To feature work in another niche, copy the block into that niche's panel.
 - **Colors and fonts:** the variables at the top of `styles.css`.
 - **The dashboard section** shows sample data and is labeled that way on the page.
