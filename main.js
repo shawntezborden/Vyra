@@ -88,28 +88,41 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
     videos.forEach((v) => io.observe(v));
   }
 
-  // Featured video (data-sound): plays only while nearly all of it is on screen and pauses as soon as it isn't.
-  // It tries to play with sound, but browsers only allow sound after the visitor has clicked or tapped the page;
-  // until then it plays silently, and their first click or tap while it's in view turns the sound on from the start.
-  // Mute keeps it silent for the rest of the visit; Sound on brings it back.
+  // Featured video (data-sound): plays only while nearly all of it is on screen, and always starts with sound.
+  // Browsers block sound until the visitor has clicked or tapped the page. Visitors who already have get sound
+  // the moment it's in view; for everyone else it waits on its first frame with a "Play with sound" button, and
+  // their first click or tap while it's in view starts it from the beginning with sound. It never plays silently
+  // unless the visitor presses Mute (shown once it's playing), which keeps it silent until they press Sound on.
   document.querySelectorAll('video[data-sound]').forEach((video) => {
-    const btn = video.parentElement.querySelector('.sound-btn');
-    const setLabel = () => { if (btn) btn.textContent = video.muted ? 'Sound on' : 'Mute'; };
+    const tile = video.parentElement;
+    const muteBtn = tile.querySelector('.sound-btn');
+    const startBtn = tile.querySelector('.play-sound');
     let inView = false;
     let userMuted = false;
-    const play = () => {
-      if (!userMuted) video.muted = false;
-      video.play().catch(() => {
-        if (video.muted) return;
-        video.muted = true; // the browser held the sound back: play silently instead
-        video.play().catch(() => {});
-      });
+    let waiting = false;
+    const setWaiting = (on) => {
+      waiting = on;
+      if (startBtn) startBtn.hidden = !on;
+      if (muteBtn) muteBtn.hidden = on;
     };
-    const soundOn = () => {
+    const setLabel = () => { if (muteBtn) muteBtn.textContent = video.muted ? 'Sound on' : 'Mute'; };
+    const startWithSound = () => {
       userMuted = false;
       video.muted = false;
       video.currentTime = 0;
-      video.play().catch(() => {});
+      video.play().then(() => setWaiting(false)).catch(() => setWaiting(true));
+    };
+    const playInView = () => {
+      if (video.preload === 'none') video.preload = 'auto';
+      if (userMuted) {
+        video.play().catch(() => {});
+        return;
+      }
+      video.muted = false;
+      video.play().then(() => setWaiting(false)).catch(() => {
+        video.pause(); // the browser held the sound back: wait for their first tap instead of playing silently
+        setWaiting(true);
+      });
     };
     if ('IntersectionObserver' in window) {
       const steps = Array.from({ length: 21 }, (_, i) => i / 20);
@@ -117,32 +130,32 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
         // "In view" means at least 90% of the video is showing (or of the screen, if the screen is shorter than it)
         const needed = Math.min(entry.boundingClientRect.height, window.innerHeight) * 0.9;
         const nowInView = entry.isIntersecting && entry.intersectionRect.height >= needed;
-        if (nowInView && !inView && !reduceMotion) {
-          if (video.preload === 'none') video.preload = 'auto';
-          play();
+        if (nowInView && !inView) {
+          if (reduceMotion) { if (video.paused) setWaiting(true); } else playInView();
         }
         if (!nowInView) video.pause();
         inView = nowInView;
       }, { threshold: steps }).observe(video);
     }
     const onTap = (e) => {
-      if (reduceMotion || !inView || !video.muted || userMuted) return;
-      if (btn && btn.contains(e.target)) return;
-      soundOn();
+      if (reduceMotion || !inView || !waiting) return;
+      if (tile.contains(e.target) && e.target.closest('button')) return; // the buttons handle their own clicks
+      startWithSound();
     };
     document.addEventListener('pointerup', onTap, true);
     document.addEventListener('keydown', onTap, true);
-    video.addEventListener('volumechange', setLabel);
-    if (btn) {
-      btn.addEventListener('click', () => {
+    if (startBtn) startBtn.addEventListener('click', startWithSound);
+    if (muteBtn) {
+      muteBtn.addEventListener('click', () => {
         if (video.muted) {
-          soundOn();
+          startWithSound();
         } else {
           userMuted = true;
           video.muted = true;
         }
       });
     }
+    video.addEventListener('volumechange', setLabel);
     setLabel();
   });
 
