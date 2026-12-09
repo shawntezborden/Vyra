@@ -88,6 +88,22 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
     videos.forEach((v) => io.observe(v));
   }
 
+  // Featured video: Sound on restarts the clip with sound so the opening line is heard; Mute goes back to silent
+  document.querySelectorAll('.sound-btn').forEach((btn) => {
+    const video = btn.parentElement.querySelector('video');
+    if (!video) return;
+    btn.addEventListener('click', () => {
+      if (video.muted) {
+        video.muted = false;
+        video.currentTime = 0;
+      } else {
+        video.muted = true;
+      }
+      video.play().catch(() => {});
+      btn.textContent = video.muted ? 'Sound on' : 'Mute';
+    });
+  });
+
   // Before / after slider
   document.querySelectorAll('.ba').forEach((ba) => {
     const range = ba.querySelector('.ba-range');

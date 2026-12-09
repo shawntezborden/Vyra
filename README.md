@@ -43,5 +43,6 @@ Use Netlify, because the forms and the payment functions run there.
 ## Editing
 
 - **Copy:** plain text in `index.html` (sections are marked with comments like `<!-- SERVICES -->`).
+- **Featured work:** the E-com brands panel opens with a featured block (marked `<!-- FEATURED -->`): a wide 16:9 video with a Sound button, then four 4:5 photos. The first real piece there is the Vyra jersey ad (`video-jersey-ad.mp4`, `jersey-*.jpg`). To feature work in another niche, copy the block into that niche's panel.
 - **Colors and fonts:** the variables at the top of `styles.css`.
 - **The dashboard section** shows sample data and is labeled that way on the page.
