@@ -211,6 +211,15 @@ button, input, textarea { font: inherit; color: inherit; }
 .tile-wide { aspect-ratio: 16 / 9; }
 .sound-btn { position: absolute; right: 12px; top: 12px; border: 0; font-family: inherit; font-weight: 500; cursor: pointer; transition: background-color .2s; }
 .sound-btn:hover { background: var(--white); }
+.play-sound {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 500;
+  box-shadow: 0 8px 24px rgba(17, 17, 19, .18); cursor: pointer; white-space: nowrap; transition: background-color .2s, transform .2s;
+}
+@media (max-width: 520px) { .play-sound { padding: 11px 18px; font-size: 15px; } }
+.play-sound:hover { background: var(--white); transform: translate(-50%, -50%) scale(1.03); }
+.play-sound[hidden], .sound-btn[hidden] { display: none; }
 .chip { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .9); font-size: 13px; line-height: 1.3; color: var(--ink); }
 .tile-cap { position: absolute; left: 12px; bottom: 12px; }
 
