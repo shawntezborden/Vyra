@@ -72,8 +72,8 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
     });
   });
 
-  // Videos play only while on screen
-  const videos = document.querySelectorAll('video[data-autoplay]');
+  // Videos play only while on screen (the featured video has its own rules below)
+  const videos = document.querySelectorAll('video[data-autoplay]:not([data-sound])');
   if (!reduceMotion && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => {
@@ -88,20 +88,62 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
     videos.forEach((v) => io.observe(v));
   }
 
-  // Featured video: Sound on restarts the clip with sound so the opening line is heard; Mute goes back to silent
-  document.querySelectorAll('.sound-btn').forEach((btn) => {
-    const video = btn.parentElement.querySelector('video');
-    if (!video) return;
-    btn.addEventListener('click', () => {
-      if (video.muted) {
-        video.muted = false;
-        video.currentTime = 0;
-      } else {
-        video.muted = true;
-      }
+  // Featured video (data-sound): plays only while nearly all of it is on screen and pauses as soon as it isn't.
+  // It tries to play with sound, but browsers only allow sound after the visitor has clicked or tapped the page;
+  // until then it plays silently, and their first click or tap while it's in view turns the sound on from the start.
+  // Mute keeps it silent for the rest of the visit; Sound on brings it back.
+  document.querySelectorAll('video[data-sound]').forEach((video) => {
+    const btn = video.parentElement.querySelector('.sound-btn');
+    const setLabel = () => { if (btn) btn.textContent = video.muted ? 'Sound on' : 'Mute'; };
+    let inView = false;
+    let userMuted = false;
+    const play = () => {
+      if (!userMuted) video.muted = false;
+      video.play().catch(() => {
+        if (video.muted) return;
+        video.muted = true; // the browser held the sound back: play silently instead
+        video.play().catch(() => {});
+      });
+    };
+    const soundOn = () => {
+      userMuted = false;
+      video.muted = false;
+      video.currentTime = 0;
       video.play().catch(() => {});
-      btn.textContent = video.muted ? 'Sound on' : 'Mute';
-    });
+    };
+    if ('IntersectionObserver' in window) {
+      const steps = Array.from({ length: 21 }, (_, i) => i / 20);
+      new IntersectionObserver(([entry]) => {
+        // "In view" means at least 90% of the video is showing (or of the screen, if the screen is shorter than it)
+        const needed = Math.min(entry.boundingClientRect.height, window.innerHeight) * 0.9;
+        const nowInView = entry.isIntersecting && entry.intersectionRect.height >= needed;
+        if (nowInView && !inView && !reduceMotion) {
+          if (video.preload === 'none') video.preload = 'auto';
+          play();
+        }
+        if (!nowInView) video.pause();
+        inView = nowInView;
+      }, { threshold: steps }).observe(video);
+    }
+    const onTap = (e) => {
+      if (reduceMotion || !inView || !video.muted || userMuted) return;
+      if (btn && btn.contains(e.target)) return;
+      soundOn();
+    };
+    document.addEventListener('pointerup', onTap, true);
+    document.addEventListener('keydown', onTap, true);
+    video.addEventListener('volumechange', setLabel);
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (video.muted) {
+          soundOn();
+        } else {
+          userMuted = true;
+          video.muted = true;
+        }
+      });
+    }
+    setLabel();
   });
 
   // Before / after slider
