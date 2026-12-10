@@ -15,6 +15,16 @@ const STRIPE_KEYS = {
 const STRIPE_MODE = 'live';
 const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
 
+// Meta Pixel events. The base pixel code (PageView) is in each page's <head>; these add the
+// events Meta uses to aim ads at buyers. Tracking must never break the page, so errors are ignored.
+const metaTrack = (event, params, eventID) => {
+  try {
+    if (typeof window.fbq !== 'function') return;
+    if (eventID) window.fbq('track', event, params || {}, { eventID });
+    else window.fbq('track', event, params || {});
+  } catch (e) { /* ignore */ }
+};
+
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -363,6 +373,14 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
           if (s.status === 'complete' && s.order) {
             document.querySelector('[data-done-summary]').textContent = s.order + (s.total ? ' · ' + s.total : '');
             document.querySelector('[data-done-order]').hidden = false;
+            if (s.payment_status === 'paid') {
+              // Count each purchase once, even if the page is reloaded
+              const seenKey = 'vyra-purchase-' + sid;
+              let seen = false;
+              try { seen = !!localStorage.getItem(seenKey); localStorage.setItem(seenKey, '1'); } catch (e) { /* storage blocked */ }
+              const value = Number(s.amount) || Number(String(s.total || '').replace(/[^0-9.]/g, '')) || 0;
+              if (!seen) metaTrack('Purchase', { value, currency: String(s.currency || 'usd').toUpperCase(), content_name: s.order, content_category: what || 'content', content_type: 'product' }, sid);
+            }
           } else if (s.status === 'open') {
             document.querySelector('[data-done-eyebrow]').textContent = 'Not paid yet';
             document.querySelector('[data-done-title]').textContent = "Payment didn't go through.";
@@ -449,10 +467,11 @@ const STRIPE_PUBLISHABLE_KEY = STRIPE_KEYS[STRIPE_MODE] || '';
             ? await fetch('/', { method: 'POST', body: data })
             : await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
         if (!res.ok) throw new Error('Request failed: ' + res.status);
+        if (form.dataset.after !== 'checkout') metaTrack('Lead', { content_name: form.getAttribute('name') === 'ads-intake' ? 'Ads' : 'Project' });
         if (form.dataset.after === 'checkout' && STRIPE_PUBLISHABLE_KEY) {
           try { await startPayment(form); return; } catch (payErr) { /* payments not set up yet: show the thank-you */ }
         }
-        if (form.dataset.after === 'booking' && BOOKING_URL) { window.location.href = BOOKING_URL; return; }
+        if (form.dataset.after === 'booking' && BOOKING_URL) { setTimeout(() => { window.location.href = BOOKING_URL; }, 300); return; }
         form.hidden = true;
         form.parentElement.querySelectorAll('.form-hide').forEach((el) => { el.hidden = true; });
         thanks.hidden = false;

@@ -13,5 +13,8 @@ export default async (req) => {
   const session = await res.json().catch(() => ({}));
   if (!res.ok) return json({ error: 'stripe-error' }, 502);
   const meta = session.metadata || {};
-  return json({ status: session.status, payment_status: session.payment_status, order: meta.order || '', total: meta.total || '' });
+  return json({
+    status: session.status, payment_status: session.payment_status, order: meta.order || '', total: meta.total || '',
+    amount: typeof session.amount_total === 'number' ? session.amount_total / 100 : null, currency: session.currency || 'usd',
+  });
 };
