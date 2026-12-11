@@ -1,9 +1,9 @@
 // Vyra — vyracreate.com
 
-// Paste your booking link here (Calendly, Cal.com or a GoHighLevel calendar).
-// People who send the Ads form go straight to it. The general project form shows a "Pick a time for your call" button.
-// Left empty, both show a thank-you that says you'll reach out.
-const BOOKING_URL = '';
+// Booking link: the "Vyra Strategy Call" calendar in GoHighLevel.
+// People who send the book-a-call form (start.html) go straight to it to pick a time.
+// Left empty, the form shows a thank-you that says you'll reach out.
+const BOOKING_URL = 'https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ';
 
 // Stripe publishable keys (these are safe to have in this file). STRIPE_MODE picks which one the site uses.
 // Test first ('test'), then change it to 'live' to take real payments. The secret key saved in Netlify as
@@ -207,8 +207,8 @@ const metaTrack = (event, params, eventID) => {
     sync();
   });
 
-  // Product or service: the order forms only show the questions for the one picked.
-  // The other set is disabled, so it isn't required and isn't sent.
+  // Follow-up questions: a .branch group shows only for the answer it belongs to (on the book-a-call form,
+  // ad spend shows only after "Yes" to running ads). Hidden groups are disabled, so they aren't required or sent.
   document.querySelectorAll('.brief-form').forEach((form) => {
     const branches = Array.from(form.querySelectorAll('.branch[data-branch]'));
     form.querySelectorAll('[data-branch-switch] input[type="radio"]').forEach((radio) => radio.addEventListener('change', () => {

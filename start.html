@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Start a project | Vyra</title>
-  <meta name="description" content="Tell Vyra about your business and what you need: photos, videos, ad creative or ads management. We review it and come back with a plan.">
+  <title>Book a call | Vyra</title>
+  <meta name="description" content="Book a call with Vyra. Tell us about your roofing, HVAC or remodeling company and we'll show you how we'd bring in warm leads.">
   <link rel="canonical" href="https://vyracreate.com/start.html">
   <meta name="theme-color" content="#FFFFFF">
 
@@ -14,8 +14,8 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vyra">
-  <meta property="og:title" content="Vyra | We make the content. We run the ads. You see every number.">
-  <meta property="og:description" content="Photos, videos and ad creative made in days, plus Meta and TikTok ads with a live dashboard. Start a project.">
+  <meta property="og:title" content="Book a call | Vyra">
+  <meta property="og:description" content="Ads made and run for roofing, HVAC and remodeling companies, so your reps close warm leads instead of knocking doors.">
   <meta property="og:url" content="https://vyracreate.com/start.html">
   <meta property="og:image" content="https://vyracreate.com/assets/brand/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -25,7 +25,6 @@
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="main.js" defer></script>
-
 
   <!-- Meta Pixel Code -->
   <script>
@@ -48,15 +47,15 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site-header" id="top">
+<header class="site-header">
   <nav class="nav container" aria-label="Main">
     <a class="brand" href="index.html" aria-label="Vyra home">
       <img src="assets/brand/vyra-mark-chrome-small.png" alt="" width="44" height="25">
       <span>VYRA</span>
     </a>
     <div class="nav-links" id="nav-links">
-      <a href="index.html#results">Results</a>
-      <a href="index.html#services">Services</a>
+      <a href="index.html#offer">Offer</a>
+      <a href="index.html#work">Our work</a>
       <a href="index.html#dashboard">Dashboard</a>
       <a href="index.html#faq">FAQ</a>
     </div>
@@ -68,548 +67,100 @@
 
 <main id="main">
   <section class="brief">
-    <div class="container stack-lg">
-      <div class="brief-head stack-sm narrow-lg">
-        <p class="eyebrow">Start a project</p>
-        <h1>Start consulting.</h1>
-        <p class="sub">Buy photos and videos right here, or start consulting and we'll build the plan with you. Ads start with a call.</p>
-      </div>
-
-      <!-- Prices: data-unit and data-bulk-unit on each card. Keep them in step with PRICES in netlify/functions/create-checkout.mjs -->
-      <div class="pkgs">
-        <article class="pkg" data-key="photos" data-name="Photos" data-service="Product and service photos" data-unit="50" data-bulk-unit="40" data-bulk-from="3" data-max="20">
-          <div class="stack-xs">
-            <h2 class="pkg-title">Photos</h2>
-            <p class="pkg-text">Product or service photos, made new or enhanced from yours.</p>
-          </div>
-          <p class="pkg-rate"><span class="rate-main">$50 each</span><span class="rate-deal">3 or more: $40 each</span></p>
-          <div class="qty">
-            <span class="qty-label" id="qty-photos-label">Quantity</span>
-            <div class="stepper" role="group" aria-labelledby="qty-photos-label">
-              <button class="step-btn" type="button" data-step="-1" aria-label="Fewer"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8"/></svg></button>
-              <output class="qty-val" aria-live="polite">1</output>
-              <button class="step-btn" type="button" data-step="1" aria-label="More"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button>
-            </div>
-          </div>
-          <div class="pkg-total">
-            <div class="total-row"><span class="total-label">Total</span><span class="total-amt"><s class="total-was" hidden></s><strong class="total-now"></strong></span></div>
-            <p class="save-line" aria-live="polite"></p>
-          </div>
-          <a class="btn btn-silver pkg-buy" href="#brief" data-buy>Buy for <span class="buy-price">$50</span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-          <button class="btn btn-line pkg-info-btn" type="button" aria-expanded="false" aria-controls="info-photos">More information <svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 5.5L7 9l3.5-3.5"/></svg></button>
-          <ul class="pkg-list">
-            <li>Delivered in about 3 business days</li>
-            <li>2 rounds of revisions</li>
-            <li>Yours to post and run as ads</li>
-          </ul>
-        </article>
-
-        <article class="pkg" data-key="videos" data-name="Videos" data-service="Short-form videos" data-unit="150" data-bulk-unit="133.333333" data-bulk-from="3" data-max="20">
-          <div class="stack-xs">
-            <h2 class="pkg-title">Videos</h2>
-            <p class="pkg-text">Short-form videos: UGC, product showcases or your own footage, edited.</p>
-          </div>
-          <p class="pkg-rate"><span class="rate-main">$150 each</span><span class="rate-deal">3 or more: about $133 each</span></p>
-          <div class="qty">
-            <span class="qty-label" id="qty-videos-label">Quantity</span>
-            <div class="stepper" role="group" aria-labelledby="qty-videos-label">
-              <button class="step-btn" type="button" data-step="-1" aria-label="Fewer"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8"/></svg></button>
-              <output class="qty-val" aria-live="polite">1</output>
-              <button class="step-btn" type="button" data-step="1" aria-label="More"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button>
-            </div>
-          </div>
-          <div class="pkg-total">
-            <div class="total-row"><span class="total-label">Total</span><span class="total-amt"><s class="total-was" hidden></s><strong class="total-now"></strong></span></div>
-            <p class="save-line" aria-live="polite"></p>
-          </div>
-          <a class="btn btn-silver pkg-buy" href="#brief" data-buy>Buy for <span class="buy-price">$150</span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-          <button class="btn btn-line pkg-info-btn" type="button" aria-expanded="false" aria-controls="info-videos">More information <svg class="chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 5.5L7 9l3.5-3.5"/></svg></button>
-          <ul class="pkg-list">
-            <li>Vertical, 15 to 60 seconds</li>
-            <li>Delivered in about 5 business days</li>
-            <li>2 rounds of revisions</li>
-          </ul>
-        </article>
-
-        <article class="pkg">
-          <div class="stack-xs">
-            <h2 class="pkg-title">Ads</h2>
-            <p class="pkg-text">We plan, launch and run your ads on Meta and TikTok.</p>
-          </div>
-          <figure class="mini-dash" aria-label="Sample Vyra ads dashboard">
-            <div class="md-head"><img src="assets/brand/vyra-mark.svg" alt="" width="26" height="15"><span class="md-name">Your ads</span><span class="tag tag-mono">Sample</span></div>
-            <div class="md-kpis">
-              <div><span>Spend</span><strong>$4,820</strong></div>
-              <div><span>Results</span><strong>312</strong></div>
-              <div><span>ROAS</span><strong>3.4×</strong></div>
-            </div>
-            <svg class="md-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,80 L0.0,50.5 L10.3,47.0 L20.7,47.0 L31.1,50.5 L41.4,47.0 L51.7,50.5 L62.0,43.5 L72.4,36.5 L82.8,47.0 L93.1,47.0 L103.5,40.0 L113.8,40.0 L124.2,40.0 L134.5,47.0 L144.8,36.5 L155.2,29.5 L165.5,40.0 L175.8,33.0 L186.2,40.0 L196.6,36.5 L206.9,40.0 L217.2,29.5 L227.6,36.5 L237.9,26.0 L248.3,29.5 L258.6,29.5 L268.9,43.5 L279.3,29.5 L289.6,22.5 L300.0,22.5 L300,80 Z" fill="#F2F2F4"/><polyline points="0.0,50.5 10.3,47.0 20.7,47.0 31.1,50.5 41.4,47.0 51.7,50.5 62.0,43.5 72.4,36.5 82.8,47.0 93.1,47.0 103.5,40.0 113.8,40.0 124.2,40.0 134.5,47.0 144.8,36.5 155.2,29.5 165.5,40.0 175.8,33.0 186.2,40.0 196.6,36.5 206.9,40.0 217.2,29.5 227.6,36.5 237.9,26.0 248.3,29.5 258.6,29.5 268.9,43.5 279.3,29.5 289.6,22.5 300.0,22.5" fill="none" stroke="#111113" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
-            <div class="md-rows">
-              <div class="md-row"><i class="dot dot-on"></i><span>UGC · morning routine</span><span class="md-val">$11.23</span></div>
-              <div class="md-row"><i class="dot"></i><span>Static · offer card</span><span class="md-val">$42.11</span></div>
-            </div>
-          </figure>
-          <p class="quote-line"><span>Custom plan</span><span class="quote-note">Priced on a call</span></p>
-          <a class="btn btn-silver pkg-buy" href="#brief" data-open-form="ads">Start a project <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-          <ul class="pkg-list">
-            <li>Strategy and setup</li>
-            <li>Meta and TikTok campaigns, adjusted weekly</li>
-            <li>Your own dashboard, plus a monthly review call</li>
-          </ul>
-        </article>
-      </div>
-
-      <div class="pkg-info" id="info-photos" hidden>
-        <div class="info-head"><h2 class="info-title">Photos: what we make</h2><button class="info-close" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
-        <p class="info-text">Anything visual for your brand, made new from one product shot or built from photos you already have.</p>
-        <ul class="info-chips">
-            <li>UGC-style photos</li>
-            <li>Product photos</li>
-            <li>Service photos</li>
-            <li>Lifestyle scenes</li>
-            <li>Posters and flyers</li>
-            <li>Social media posts</li>
-            <li>Ad graphics</li>
-            <li>Listing photos</li>
-            <li>Branding visuals</li>
-        </ul>
-        <!-- REPLACE: stand-in examples, swap in real work -->
-        <div class="grid-4 info-grid">
-          <figure class="tile"><img src="assets/work/photo-dropper.jpg" alt="Amber dropper bottle on a stone pedestal" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Product photo</figcaption></figure>
-          <figure class="tile"><img src="assets/work/photo-perfume.jpg" alt="Perfume bottle on stacked blocks" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Product photo</figcaption></figure>
-          <figure class="tile"><img src="assets/work/photo-jar.jpg" alt="Two ceramic jars on a stone slab" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Lifestyle scene</figcaption></figure>
-          <figure class="tile"><img src="assets/work/photo-candle.jpg" alt="Candle in a glass on a wooden tray" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Lifestyle scene</figcaption></figure>
-          <figure class="tile"><img src="assets/work/ds-earbuds.jpg" alt="Earbuds case on a pedestal" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Product photo</figcaption></figure>
-          <figure class="tile"><img src="assets/work/ds-watch.jpg" alt="Smartwatch standing on its strap" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Product photo</figcaption></figure>
-          <figure class="tile"><img src="assets/work/re-exterior.jpg" alt="Modern house at golden hour" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Real estate</figcaption></figure>
-          <figure class="tile"><img src="assets/work/re-living-room.jpg" alt="Staged living room" width="1200" height="1500" loading="lazy"><figcaption class="chip tile-cap">Real estate</figcaption></figure>
-        </div>
-      </div>
-
-      <div class="pkg-info" id="info-videos" hidden>
-        <div class="info-head"><h2 class="info-title">Videos: what we make</h2><button class="info-close" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
-        <p class="info-text">Short-form video for your ads and your feed, vertical and ready to post.</p>
-        <ul class="info-chips">
-            <li>UGC ads</li>
-            <li>Product videos</li>
-            <li>Showcase ads</li>
-            <li>Service videos</li>
-            <li>Home tours</li>
-            <li>Editing your footage</li>
-            <li>Captions and hooks</li>
-            <li>Ready-to-post formats</li>
-        </ul>
-        <!-- REPLACE: stand-in examples, swap in real work -->
-        <div class="grid-4 info-grid">
-          <figure class="tile tile-video"><video src="assets/work/video-ugc.mp4" poster="assets/work/video-ugc-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Handheld clip of a dropper bottle"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">UGC ad</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-product.mp4" poster="assets/work/video-product-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Can turning on a pedestal"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">Product video</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-showcase.mp4" poster="assets/work/video-showcase-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Perfume bottle with moving light"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">Showcase ad</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-edited.mp4" poster="assets/work/video-edited-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Candle clip, raw to color-graded"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">Your footage, edited</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-ds-spin.mp4" poster="assets/work/video-ds-spin-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Earbuds case turning"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">Product video</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-ds-desk.mp4" poster="assets/work/video-ds-desk-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Handheld clip of gadgets on a desk"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">UGC ad</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-re-orbit.mp4" poster="assets/work/video-re-orbit-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Camera circling a house"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">Listing video</figcaption></figure>
-          <figure class="tile tile-video"><video src="assets/work/video-re-tour.mp4" poster="assets/work/video-re-tour-poster.jpg" muted loop playsinline preload="none" data-autoplay aria-label="Camera panning across a living room"></video><span class="play-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span><figcaption class="chip tile-cap">Room tour</figcaption></figure>
-        </div>
-      </div>
-
-      <div class="consult-band">
-        <div class="stack-2xs">
-          <h2 class="consult-title">Not sure what you need?</h2>
-          <p>Tell us about your business and we'll put together a plan with you.</p>
-        </div>
-        <a class="btn btn-silver consult-btn" href="#brief" data-open-form="general">Start consulting <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="brief brief-second" id="brief">
     <div class="container brief-wrap">
-      <!-- One form per path, one shown at a time. Photos and Videos go on to checkout after sending; Ads goes on to booking a call.
-           To receive them: host on Netlify (it picks these forms up), or paste a Formspree form URL into each form's action="". See README. -->
-      <div class="form-panel" data-form="photos" id="form-photos">
+      <div class="form-panel">
         <div class="brief-head stack-sm">
-          <p class="eyebrow">Photos</p>
-          <h2 class="h2">Tell us about your photos.</h2>
-          <p class="sub">A few quick questions, then checkout.</p>
-          <p class="sub-sm">Every question is required.</p>
+          <p class="eyebrow">Book a call</p>
+          <h1>Let's get you warm leads.</h1>
+          <p class="sub">Answer a few questions so we come to the call ready. It takes about two minutes.</p>
         </div>
-        <form class="brief-form js-form" name="photo-order" method="POST" action="" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company-url" data-after="checkout" data-key="photos">
-          <input type="hidden" name="form-name" value="photo-order">
-          <input type="hidden" name="package" value="">
-          <div class="order-line"><p>Your order: <strong data-summary="photos"></strong></p><button type="button" class="link-btn" data-change="photos">Change quantity</button></div>
-          <p class="hp"><label>Leave this empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
-
-          <div class="brief-step" role="group" aria-labelledby="photos-s1">
-            <h3 class="step-head" id="photos-s1"><span class="step-num">01</span><span class="step-title">Your photos</span></h3>
-            <fieldset class="group">
-              <legend class="group-label">Is it a product or a service?</legend>
-              <div class="needs-row" data-branch-switch>
-                <label class="need"><input type="radio" name="kind" value="Product" required>Product</label>
-                <label class="need"><input type="radio" name="kind" value="Service">Service</label>
-              </div>
-            </fieldset>
-            <fieldset class="branch" data-branch="Product" disabled hidden>
-              <fieldset class="group">
-                <legend class="group-label">What kind of photos? (pick at least one)</legend>
-                <div class="choice-grid" data-required-group="Pick at least one.">
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Product photos"><span class="choice-text"><span class="choice-title">Product photos</span><span class="choice-note">Clean shots on a set background</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Lifestyle scenes"><span class="choice-text"><span class="choice-title">Lifestyle scenes</span><span class="choice-note">Your product in a styled, real-looking scene</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="UGC-style photos"><span class="choice-text"><span class="choice-title">UGC-style photos</span><span class="choice-note">Looks like a real customer took it</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Posters and ad graphics"><span class="choice-text"><span class="choice-title">Posters and ad graphics</span><span class="choice-note">Your photos with your offer and text on them</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Social media posts"><span class="choice-text"><span class="choice-title">Social media posts</span><span class="choice-note">Ready-to-post images for your feed</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Enhance your photos"><span class="choice-text"><span class="choice-title">Enhance your photos</span><span class="choice-note">Your own photos cleaned up, relit and retouched</span></span></label>
-                </div>
-              </fieldset>
-              <label class="field">Upload photos you already have of the product
-                <span class="upload"><input type="file" name="uploads" accept="image/*" multiple required data-max-files="5"><span class="upload-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="upload-text">Choose photos or drag them here</span><span class="upload-note">Phone photos are fine. Up to 5.</span></span></span>
-              </label>
-              <label class="field">What is the product?<input name="item" placeholder="e.g. Vitamin C serum in a 30 ml amber bottle" required></label>
-            </fieldset>
-            <fieldset class="branch" data-branch="Service" disabled hidden>
-              <fieldset class="group">
-                <legend class="group-label">What kind of photos? (pick at least one)</legend>
-                <div class="choice-grid" data-required-group="Pick at least one.">
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Service photos"><span class="choice-text"><span class="choice-title">Service photos</span><span class="choice-note">Your work, your team or your space</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="UGC-style photos"><span class="choice-text"><span class="choice-title">UGC-style photos</span><span class="choice-note">Looks like a real customer took it</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Posters and ad graphics"><span class="choice-text"><span class="choice-title">Posters and ad graphics</span><span class="choice-note">Your photos with your offer and text on them</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Social media posts"><span class="choice-text"><span class="choice-title">Social media posts</span><span class="choice-note">Ready-to-post images for your feed</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Listing photos"><span class="choice-text"><span class="choice-title">Listing photos</span><span class="choice-note">Real estate listings and virtual staging</span></span></label>
-                  <label class="choice"><input type="checkbox" name="photo_types" value="Enhance your photos"><span class="choice-text"><span class="choice-title">Enhance your photos</span><span class="choice-note">Your own photos cleaned up, relit and retouched</span></span></label>
-                </div>
-              </fieldset>
-              <label class="field">Upload photos you already have of your work, team or space
-                <span class="upload"><input type="file" name="uploads" accept="image/*" multiple required data-max-files="5"><span class="upload-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="upload-text">Choose photos or drag them here</span><span class="upload-note">Phone photos are fine. Up to 5.</span></span></span>
-              </label>
-              <label class="field">What is the service?<input name="item" placeholder="e.g. Window cleaning in Detroit" required></label>
-            </fieldset>
-          </div>
-
-          <div class="brief-step" role="group" aria-labelledby="photos-s2">
-            <h3 class="step-head" id="photos-s2"><span class="step-num">02</span><span class="step-title">Your details</span></h3>
-            <div class="form-row">
-              <label class="field">Business name<input name="business" autocomplete="organization" required></label>
-              <label class="field">Website or Instagram<input name="link" placeholder="yourbrand.com or @yourbrand" required></label>
-            </div>
-            <div class="form-row">
-              <label class="field">Name<input name="name" autocomplete="name" required></label>
-              <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" required></label>
-            </div>
-            <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
-          </div>
-
-          <div class="brief-submit">
-            <button class="btn btn-silver" type="submit"><span>Continue to checkout · <span data-total="photos"></span></span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-            <p class="cta-note">You&#x27;ll pay right after this, on this page.</p>
-          </div>
-          <p class="form-status" role="alert"></p>
-        </form>
-        <div class="pay-step" hidden>
-          <div class="order-line"><p>Paying for: <strong data-summary="photos"></strong></p><button type="button" class="link-btn" data-edit-order>Change order</button></div>
-          <div class="pay-box"></div>
-          <p class="cta-note">Secure payment by Stripe. Your card details go straight to Stripe, not through this site.</p>
-        </div>
-        <div class="thanks" hidden tabindex="-1">
-          <p class="thanks-title">Got your order details.</p>
-          <p class="sub-sm">We&#x27;ll reach out to finish your order. <a class="link" href="index.html">Back to the site</a></p>
-        </div>
-      </div>
-
-      <div class="form-panel" data-form="videos" id="form-videos">
-        <div class="brief-head stack-sm">
-          <p class="eyebrow">Videos</p>
-          <h2 class="h2">Tell us about your videos.</h2>
-          <p class="sub">A few quick questions, then checkout.</p>
-          <p class="sub-sm">Every question is required.</p>
-        </div>
-        <form class="brief-form js-form" name="video-order" method="POST" action="" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company-url" data-after="checkout" data-key="videos">
-          <input type="hidden" name="form-name" value="video-order">
-          <input type="hidden" name="package" value="">
-          <div class="order-line"><p>Your order: <strong data-summary="videos"></strong></p><button type="button" class="link-btn" data-change="videos">Change quantity</button></div>
-          <p class="hp"><label>Leave this empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
-
-          <div class="brief-step" role="group" aria-labelledby="videos-s1">
-            <h3 class="step-head" id="videos-s1"><span class="step-num">01</span><span class="step-title">Your videos</span></h3>
-            <fieldset class="group">
-              <legend class="group-label">Is it a product or a service?</legend>
-              <div class="needs-row" data-branch-switch>
-                <label class="need"><input type="radio" name="kind" value="Product" required>Product</label>
-                <label class="need"><input type="radio" name="kind" value="Service">Service</label>
-              </div>
-            </fieldset>
-            <fieldset class="branch" data-branch="Product" disabled hidden>
-              <fieldset class="group">
-                <legend class="group-label">What kind of videos? (pick at least one)</legend>
-                <div class="choice-grid" data-required-group="Pick at least one.">
-                  <label class="choice"><input type="checkbox" name="video_types" value="UGC ads"><span class="choice-text"><span class="choice-title">UGC ads</span><span class="choice-note">Creator-style, filmed like a real customer</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Product videos"><span class="choice-text"><span class="choice-title">Product videos</span><span class="choice-note">Your product turning, moving and in use</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Showcase ads"><span class="choice-text"><span class="choice-title">Showcase ads</span><span class="choice-note">A polished promo with motion and text</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Edit your footage"><span class="choice-text"><span class="choice-title">Edit your footage</span><span class="choice-note">We cut, caption and color what you filmed</span></span></label>
-                </div>
-              </fieldset>
-              <label class="field">Upload photos you already have of the product
-                <span class="upload"><input type="file" name="uploads" accept="image/*" multiple required data-max-files="5"><span class="upload-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="upload-text">Choose photos or drag them here</span><span class="upload-note">Phone photos are fine. Up to 5. We&#x27;ll ask for any clips after.</span></span></span>
-              </label>
-              <label class="field">What is the product?<input name="item" placeholder="e.g. Vitamin C serum in a 30 ml amber bottle" required></label>
-            </fieldset>
-            <fieldset class="branch" data-branch="Service" disabled hidden>
-              <fieldset class="group">
-                <legend class="group-label">What kind of videos? (pick at least one)</legend>
-                <div class="choice-grid" data-required-group="Pick at least one.">
-                  <label class="choice"><input type="checkbox" name="video_types" value="UGC ads"><span class="choice-text"><span class="choice-title">UGC ads</span><span class="choice-note">Creator-style, filmed like a real customer</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Service videos"><span class="choice-text"><span class="choice-title">Service videos</span><span class="choice-note">Your work, your team or your space in action</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Showcase ads"><span class="choice-text"><span class="choice-title">Showcase ads</span><span class="choice-note">A polished promo with motion and text</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Before and after"><span class="choice-text"><span class="choice-title">Before and after</span><span class="choice-note">Show the change your service makes</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Home tours"><span class="choice-text"><span class="choice-title">Home tours</span><span class="choice-note">Listing videos and walkthroughs for real estate</span></span></label>
-                  <label class="choice"><input type="checkbox" name="video_types" value="Edit your footage"><span class="choice-text"><span class="choice-title">Edit your footage</span><span class="choice-note">We cut, caption and color what you filmed</span></span></label>
-                </div>
-              </fieldset>
-              <label class="field">Upload photos you already have of your work, team or space
-                <span class="upload"><input type="file" name="uploads" accept="image/*" multiple required data-max-files="5"><span class="upload-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="upload-text">Choose photos or drag them here</span><span class="upload-note">Phone photos are fine. Up to 5. We&#x27;ll ask for any clips after.</span></span></span>
-              </label>
-              <label class="field">What is the service?<input name="item" placeholder="e.g. Window cleaning in Detroit" required></label>
-            </fieldset>
-          </div>
-
-          <div class="brief-step" role="group" aria-labelledby="videos-s2">
-            <h3 class="step-head" id="videos-s2"><span class="step-num">02</span><span class="step-title">Your details</span></h3>
-            <div class="form-row">
-              <label class="field">Business name<input name="business" autocomplete="organization" required></label>
-              <label class="field">Website or Instagram<input name="link" placeholder="yourbrand.com or @yourbrand" required></label>
-            </div>
-            <div class="form-row">
-              <label class="field">Name<input name="name" autocomplete="name" required></label>
-              <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" required></label>
-            </div>
-            <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
-          </div>
-
-          <div class="brief-submit">
-            <button class="btn btn-silver" type="submit"><span>Continue to checkout · <span data-total="videos"></span></span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-            <p class="cta-note">You&#x27;ll pay right after this, on this page.</p>
-          </div>
-          <p class="form-status" role="alert"></p>
-        </form>
-        <div class="pay-step" hidden>
-          <div class="order-line"><p>Paying for: <strong data-summary="videos"></strong></p><button type="button" class="link-btn" data-edit-order>Change order</button></div>
-          <div class="pay-box"></div>
-          <p class="cta-note">Secure payment by Stripe. Your card details go straight to Stripe, not through this site.</p>
-        </div>
-        <div class="thanks" hidden tabindex="-1">
-          <p class="thanks-title">Got your order details.</p>
-          <p class="sub-sm">We&#x27;ll reach out to finish your order. <a class="link" href="index.html">Back to the site</a></p>
-        </div>
-      </div>
-
-      <div class="form-panel" data-form="ads" id="form-ads">
-        <div class="brief-head stack-sm">
-          <p class="eyebrow">Ads</p>
-          <h2 class="h2">Tell us about your business and your ads.</h2>
-          <p class="sub">Answer these and we&#x27;ll come to the call with a plan.</p>
-          <p class="sub-sm">Every question is required.</p>
-        </div>
+        <!-- After this form is sent, visitors go to BOOKING_URL (set in main.js) to pick a time. Left empty, they see the thank-you below. -->
         <form class="brief-form js-form" name="ads-intake" method="POST" action="" data-netlify="true" netlify-honeypot="company-url" data-after="booking">
           <input type="hidden" name="form-name" value="ads-intake">
           <p class="hp"><label>Leave this empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
 
-          <div class="brief-step" role="group" aria-labelledby="ads-s1">
-            <h3 class="step-head" id="ads-s1"><span class="step-num">01</span><span class="step-title">Your business</span></h3>
+          <div class="brief-step" role="group" aria-labelledby="book-s1">
+            <h2 class="step-head" id="book-s1"><span class="step-num">01</span><span class="step-title">Your company</span></h2>
             <div class="form-row">
-              <label class="field">Business name<input name="business" autocomplete="organization" required></label>
-              <label class="field">Website or Instagram<input name="link" placeholder="yourbrand.com or @yourbrand" required></label>
+              <label class="field">Company name<input name="business" autocomplete="organization" required></label>
+              <label class="field">Website or Facebook page<input name="link" placeholder="yourcompany.com" required></label>
             </div>
             <fieldset class="group">
-              <legend class="group-label">What kind of business is it?</legend>
+              <legend class="group-label">What do you do?</legend>
               <div class="needs-row">
-                <label class="need"><input type="radio" name="type" value="E-com brand" required>E-com brand</label>
-                <label class="need"><input type="radio" name="type" value="Dropshipping">Dropshipping</label>
-                <label class="need"><input type="radio" name="type" value="Real estate">Real estate</label>
-                <label class="need"><input type="radio" name="type" value="Local service">Local service</label>
-                <label class="need"><input type="radio" name="type" value="Other">Other</label>
+                <label class="need"><input type="radio" name="trade" value="Roofing" required>Roofing</label>
+                <label class="need"><input type="radio" name="trade" value="HVAC">HVAC</label>
+                <label class="need"><input type="radio" name="trade" value="Remodeling">Remodeling</label>
+                <label class="need"><input type="radio" name="trade" value="Solar">Solar</label>
+                <label class="need"><input type="radio" name="trade" value="Foundation or basement">Foundation or basement</label>
+                <label class="need"><input type="radio" name="trade" value="Other">Other</label>
               </div>
             </fieldset>
-            <label class="field">What do you sell, and who buys it?<textarea name="offer" rows="3" required></textarea></label>
-            <label class="field">Average order or deal value<select name="order_value" required><option value="">Choose one</option><option>Under $50</option><option>$50 to $150</option><option>$150 to $500</option><option>$500 to $2,000</option><option>Over $2,000</option></select></label>
+            <label class="field">Where do you work?<input name="service_area" placeholder="Cities, counties or states" required></label>
+            <div class="form-row">
+              <label class="field">Yearly revenue<select name="revenue" required><option value="">Choose one</option><option>Under $500,000</option><option>$500,000 to $1M</option><option>$1M to $3M</option><option>$3M to $10M</option><option>Over $10M</option></select></label>
+              <label class="field">Average job size<select name="job_size" required><option value="">Choose one</option><option>Under $5,000</option><option>$5,000 to $10,000</option><option>$10,000 to $25,000</option><option>Over $25,000</option></select></label>
+            </div>
           </div>
 
-          <div class="brief-step" role="group" aria-labelledby="ads-s2">
-            <h3 class="step-head" id="ads-s2"><span class="step-num">02</span><span class="step-title">Your ads</span></h3>
+          <div class="brief-step" role="group" aria-labelledby="book-s2">
+            <h2 class="step-head" id="book-s2"><span class="step-num">02</span><span class="step-title">How you get jobs today</span></h2>
             <fieldset class="group">
-              <legend class="group-label">Where do you want to run ads? (pick at least one)</legend>
+              <legend class="group-label">Where do most of your jobs come from? (pick all that fit)</legend>
               <div class="needs-row" data-required-group="Pick at least one.">
-                <label class="need"><input type="checkbox" name="platforms" value="Facebook and Instagram">Facebook and Instagram</label>
-                <label class="need"><input type="checkbox" name="platforms" value="TikTok">TikTok</label>
-                <label class="need"><input type="checkbox" name="platforms" value="Google">Google</label>
-                <label class="need"><input type="checkbox" name="platforms" value="YouTube">YouTube</label>
-                <label class="need"><input type="checkbox" name="platforms" value="Not sure">Not sure</label>
+                <label class="need"><input type="checkbox" name="lead_sources" value="Door to door">Door to door</label>
+                <label class="need"><input type="checkbox" name="lead_sources" value="Referrals">Referrals</label>
+                <label class="need"><input type="checkbox" name="lead_sources" value="Ads">Ads</label>
+                <label class="need"><input type="checkbox" name="lead_sources" value="Home shows and events">Home shows and events</label>
+                <label class="need"><input type="checkbox" name="lead_sources" value="Other">Other</label>
               </div>
             </fieldset>
-            <div class="form-row">
-              <label class="field">Running ads right now?<select name="running_ads" required><option value="">Choose one</option><option>Yes</option><option>Not right now, but I have before</option><option>Never have</option></select></label>
-              <label class="field">Monthly ad spend<select name="ad_spend" required><option value="">Choose one</option><option>Not running ads</option><option>Under $1,000</option><option>$1,000 to $5,000</option><option>$5,000 to $10,000</option><option>Over $10,000</option></select></label>
-            </div>
-            <fieldset class="group">
-              <legend class="group-label">What&#x27;s the main goal?</legend>
+            <fieldset class="group" data-branch-switch>
+              <legend class="group-label">Running ads right now?</legend>
               <div class="needs-row">
-                <label class="need"><input type="radio" name="goal" value="More sales" required>More sales</label>
-                <label class="need"><input type="radio" name="goal" value="More leads">More leads</label>
-                <label class="need"><input type="radio" name="goal" value="Booked calls or appointments">Booked calls or appointments</label>
-                <label class="need"><input type="radio" name="goal" value="More followers and reach">More followers and reach</label>
-                <label class="need"><input type="radio" name="goal" value="Other">Other</label>
+                <label class="need"><input type="radio" name="running_ads" value="Yes" required>Yes</label>
+                <label class="need"><input type="radio" name="running_ads" value="No">No</label>
               </div>
             </fieldset>
-            <label class="field">Where are your customers?<input name="customers" placeholder="Cities, states, or the whole country" required></label>
-            <label class="field">What&#x27;s worked so far, and what hasn&#x27;t? Offers, ads or results you&#x27;ve had<textarea name="history" rows="3" required></textarea></label>
+            <!-- Shows only when they pick Yes (main.js). Hidden, it's disabled, so it isn't required and isn't sent. -->
+            <fieldset class="branch" data-branch="Yes" disabled hidden>
+              <label class="field">How much do you spend on ads each month?<select name="ad_spend" required><option value="">Choose one</option><option>Under $2,000</option><option>$2,000 to $5,000</option><option>$5,000 to $10,000</option><option>Over $10,000</option></select></label>
+            </fieldset>
+            <fieldset class="group">
+              <legend class="group-label">What's the biggest problem right now?</legend>
+              <div class="needs-row">
+                <label class="need"><input type="radio" name="problem" value="My door-to-door team isn't producing" required>My door-to-door team isn't producing</label>
+                <label class="need"><input type="radio" name="problem" value="Not enough leads">Not enough leads</label>
+                <label class="need"><input type="radio" name="problem" value="Leads are low quality">Leads are low quality</label>
+                <label class="need"><input type="radio" name="problem" value="My agency isn't delivering">My agency isn't delivering</label>
+                <label class="need"><input type="radio" name="problem" value="Other">Other</label>
+              </div>
+            </fieldset>
+            <label class="field">Anything else we should know? (optional)<textarea name="notes" rows="3"></textarea></label>
           </div>
 
-          <div class="brief-step" role="group" aria-labelledby="ads-s3">
-            <h3 class="step-head" id="ads-s3"><span class="step-num">03</span><span class="step-title">Content and setup</span></h3>
-            <fieldset class="group">
-              <legend class="group-label">Do you need us to make the ads too?</legend>
-              <div class="needs-row">
-                <label class="need"><input type="radio" name="need_content" value="Yes, photos and videos" required>Yes, photos and videos</label>
-                <label class="need"><input type="radio" name="need_content" value="Yes, videos only">Yes, videos only</label>
-                <label class="need"><input type="radio" name="need_content" value="Yes, photos only">Yes, photos only</label>
-                <label class="need"><input type="radio" name="need_content" value="No, we have content">No, we have content</label>
-              </div>
-            </fieldset>
-            <fieldset class="group">
-              <legend class="group-label">Is tracking set up? (Meta or TikTok pixel, purchase or lead events)</legend>
-              <div class="needs-row">
-                <label class="need"><input type="radio" name="tracking" value="Yes" required>Yes</label>
-                <label class="need"><input type="radio" name="tracking" value="No">No</label>
-                <label class="need"><input type="radio" name="tracking" value="Not sure">Not sure</label>
-              </div>
-            </fieldset>
-            <fieldset class="group">
-              <legend class="group-label">When do you want to start?</legend>
-              <div class="needs-row">
-                <label class="need"><input type="radio" name="start" value="As soon as possible" required>As soon as possible</label>
-                <label class="need"><input type="radio" name="start" value="This month">This month</label>
-                <label class="need"><input type="radio" name="start" value="In 1 to 3 months">In 1 to 3 months</label>
-                <label class="need"><input type="radio" name="start" value="Just exploring">Just exploring</label>
-              </div>
-            </fieldset>
-          </div>
-
-          <div class="brief-step" role="group" aria-labelledby="ads-s4">
-            <h3 class="step-head" id="ads-s4"><span class="step-num">04</span><span class="step-title">Your details</span></h3>
+          <div class="brief-step" role="group" aria-labelledby="book-s3">
+            <h2 class="step-head" id="book-s3"><span class="step-num">03</span><span class="step-title">Your details</span></h2>
             <div class="form-row">
               <label class="field">Name<input name="name" autocomplete="name" required></label>
               <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" required></label>
             </div>
             <div class="form-row">
               <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
-              <label class="field">How did you hear about us?<select name="source" required><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>LinkedIn</option><option>X</option><option>A friend or referral</option><option>Google</option><option>Other</option></select></label>
+              <label class="field">How did you hear about us?<select name="source" required><option value="">Choose one</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Google</option><option>A friend or referral</option><option>Other</option></select></label>
             </div>
           </div>
 
           <div class="brief-submit">
             <button class="btn btn-silver" type="submit"><span>Continue to book a call</span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-            <p class="cta-note">Next step: a call with us.</p>
+            <p class="cta-note">Next: pick a time on our calendar.</p>
           </div>
           <p class="form-status" role="alert"></p>
         </form>
         <div class="thanks" hidden tabindex="-1">
           <p class="thanks-title">Got it. Your answers are in.</p>
           <p class="sub-sm">We&#x27;ll reach out to set up your call. <a class="link" href="index.html">Back to the site</a></p>
-        </div>
-      </div>
-
-      <div class="form-panel" data-form="general" id="form-general">
-        <div class="brief-head stack-sm">
-          <p class="eyebrow">Consulting</p>
-          <h2 class="h2">Tell us about your project.</h2>
-          <p class="sub">Still deciding? Fill this in and we&#x27;ll take it from there.</p>
-          <p class="sub-sm">Every question is required.</p>
-        </div>
-        <form class="brief-form js-form" name="project" method="POST" action="" data-netlify="true" netlify-honeypot="company-url">
-          <input type="hidden" name="form-name" value="project">
-          <p class="hp"><label>Leave this empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
-
-          <div class="brief-step" role="group" aria-labelledby="general-s1">
-            <h3 class="step-head" id="general-s1"><span class="step-num">01</span><span class="step-title">Your business</span></h3>
-            <div class="form-row">
-              <label class="field">Business name<input name="business" autocomplete="organization" required></label>
-              <label class="field">Website or Instagram<input name="link" placeholder="yourbrand.com or @yourbrand" required></label>
-            </div>
-            <fieldset class="group">
-              <legend class="group-label">What kind of business is it?</legend>
-              <div class="needs-row">
-                <label class="need"><input type="radio" name="type" value="E-com brand" required>E-com brand</label>
-                <label class="need"><input type="radio" name="type" value="Dropshipping">Dropshipping</label>
-                <label class="need"><input type="radio" name="type" value="Real estate">Real estate</label>
-                <label class="need"><input type="radio" name="type" value="Local service">Local service</label>
-                <label class="need"><input type="radio" name="type" value="Other">Other</label>
-              </div>
-            </fieldset>
-            <label class="field">What do you sell, and who buys it?<textarea name="offer" rows="3" required></textarea></label>
-          </div>
-
-          <div class="brief-step" role="group" aria-labelledby="general-s2">
-            <h3 class="step-head" id="general-s2"><span class="step-num">02</span><span class="step-title">What you need</span></h3>
-            <fieldset class="group">
-              <legend class="group-label">Pick everything that fits (at least one)</legend>
-              <div class="choice-grid" data-required-group="Pick at least one.">
-                <label class="choice"><input type="checkbox" name="services" value="Product and service photos"><span class="choice-text"><span class="choice-title">Product and service photos</span><span class="choice-note">New scenes, or your own photos cleaned up</span></span></label>
-                <label class="choice"><input type="checkbox" name="services" value="Short-form videos"><span class="choice-text"><span class="choice-title">Short-form videos</span><span class="choice-note">Product videos and showcases</span></span></label>
-                <label class="choice"><input type="checkbox" name="services" value="UGC ads"><span class="choice-text"><span class="choice-title">UGC ads</span><span class="choice-note">Creator-style ads for Meta and TikTok</span></span></label>
-                <label class="choice"><input type="checkbox" name="services" value="Ad creative"><span class="choice-text"><span class="choice-title">Ad creative</span><span class="choice-note">Hooks, scripts and copy</span></span></label>
-                <label class="choice"><input type="checkbox" name="services" value="Editing"><span class="choice-text"><span class="choice-title">Editing</span><span class="choice-note">Your own photos and footage</span></span></label>
-                <label class="choice"><input type="checkbox" name="services" value="Ads management"><span class="choice-text"><span class="choice-title">Ads management</span><span class="choice-note">Strategy, setup and running your ads</span></span></label>
-              </div>
-            </fieldset>
-          </div>
-
-          <div class="brief-step" role="group" aria-labelledby="general-s3">
-            <h3 class="step-head" id="general-s3"><span class="step-num">03</span><span class="step-title">Goals and timing</span></h3>
-            <fieldset class="group">
-              <legend class="group-label">What&#x27;s the main goal?</legend>
-              <div class="needs-row">
-                <label class="need"><input type="radio" name="goal" value="More sales" required>More sales</label>
-                <label class="need"><input type="radio" name="goal" value="More leads">More leads</label>
-                <label class="need"><input type="radio" name="goal" value="Better content">Better content</label>
-                <label class="need"><input type="radio" name="goal" value="Launch something new">Launch something new</label>
-                <label class="need"><input type="radio" name="goal" value="Other">Other</label>
-              </div>
-            </fieldset>
-            <div class="form-row">
-              <label class="field">Running ads right now?<select name="running_ads" required><option value="">Choose one</option><option>Yes</option><option>Not right now, but I have before</option><option>Never have</option></select></label>
-              <label class="field">Monthly ad spend<select name="ad_spend" required><option value="">Choose one</option><option>Not running ads</option><option>Under $1,000</option><option>$1,000 to $5,000</option><option>$5,000 to $10,000</option><option>Over $10,000</option></select></label>
-            </div>
-            <fieldset class="group">
-              <legend class="group-label">When do you want to start?</legend>
-              <div class="needs-row">
-                <label class="need"><input type="radio" name="start" value="As soon as possible" required>As soon as possible</label>
-                <label class="need"><input type="radio" name="start" value="This month">This month</label>
-                <label class="need"><input type="radio" name="start" value="In 1 to 3 months">In 1 to 3 months</label>
-                <label class="need"><input type="radio" name="start" value="Just exploring">Just exploring</label>
-              </div>
-            </fieldset>
-            <label class="field">Links to your products or examples you like, plus any deadlines<textarea name="notes" rows="3" required></textarea></label>
-          </div>
-
-          <div class="brief-step" role="group" aria-labelledby="general-s4">
-            <h3 class="step-head" id="general-s4"><span class="step-num">04</span><span class="step-title">Your details</span></h3>
-            <div class="form-row">
-              <label class="field">Name<input name="name" autocomplete="name" required></label>
-              <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" required></label>
-            </div>
-            <div class="form-row">
-              <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
-              <label class="field">How did you hear about us?<select name="source" required><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>LinkedIn</option><option>X</option><option>A friend or referral</option><option>Google</option><option>Other</option></select></label>
-            </div>
-          </div>
-
-          <div class="brief-submit">
-            <button class="btn btn-silver" type="submit"><span>Send project</span> <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-            <p class="cta-note">We&#x27;ll review it and reach out to set up a call.</p>
-          </div>
-          <p class="form-status" role="alert"></p>
-        </form>
-        <div class="thanks" hidden tabindex="-1">
-          <p class="thanks-title">Got it. Your project is in.</p>
-          <p class="sub-sm">We&#x27;ll review it and reach out to set up a call. <a class="link" href="index.html">Back to the site</a></p>
-          <!-- Shows once BOOKING_URL is set in main.js, so people can book the call right away -->
+          <!-- Shows once BOOKING_URL is set in main.js -->
           <a class="btn btn-silver btn-md booking-only" href="#" data-book hidden>Pick a time for your call <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         </div>
       </div>
