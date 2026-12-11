@@ -108,11 +108,11 @@
             <fieldset class="group" data-branch-checks>
               <legend class="group-label">Where do most of your jobs come from? (pick all that fit)</legend>
               <div class="needs-row" data-required-group="Pick at least one.">
-                <label class="need"><input type="checkbox" name="lead_sources" value="Door to door">Door to door</label>
-                <label class="need"><input type="checkbox" name="lead_sources" value="Referrals">Referrals</label>
-                <label class="need"><input type="checkbox" name="lead_sources" value="Ads">Ads</label>
-                <label class="need"><input type="checkbox" name="lead_sources" value="Home shows and events">Home shows and events</label>
-                <label class="need"><input type="checkbox" name="lead_sources" value="Other">Other</label>
+                <label class="need"><input type="checkbox" name="lead_sources[]" value="Door to door">Door to door</label>
+                <label class="need"><input type="checkbox" name="lead_sources[]" value="Referrals">Referrals</label>
+                <label class="need"><input type="checkbox" name="lead_sources[]" value="Ads">Ads</label>
+                <label class="need"><input type="checkbox" name="lead_sources[]" value="Home shows and events">Home shows and events</label>
+                <label class="need"><input type="checkbox" name="lead_sources[]" value="Other">Other</label>
               </div>
             </fieldset>
             <!-- Shows only when "Ads" is ticked above (main.js). Hidden, it's disabled, so it isn't required and isn't sent. -->

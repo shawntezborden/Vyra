@@ -46,3 +46,15 @@ Use Netlify, because the forms and the payment functions run there.
 - **Featured work:** the E-com brands panel opens with a featured block (marked `<!-- FEATURED -->`): a wide 16:9 video, then four 4:5 photos. The video (`data-sound` in `index.html`) plays only while it's fully on screen and pauses when it isn't, and it always starts with sound. Browsers block sound until a visitor has clicked or tapped the page: visitors who already have hear it the moment it's in view, and for everyone else it waits on its first frame with a "Play with sound" button until their first click or tap. A Mute button shows once it's playing. The first real piece there is the Vyra jersey ad (`video-jersey-ad.mp4`, `jersey-*.jpg`). To feature work in another niche, copy the block into that niche's panel.
 - **Colors and fonts:** the variables at the top of `styles.css`.
 - **The dashboard section** shows sample data and is labeled that way on the page.
+
+## Book-a-call form to GoHighLevel
+
+`netlify/functions/submission-created.mjs` runs after every book-a-call form (start.html). It creates or updates
+the contact in GoHighLevel and adds all of the form answers to it as a note. It needs two environment variables
+in Netlify (Site configuration > Environment variables), then a new deploy:
+
+- `GHL_TOKEN`: a Private Integration token from the Vyra sub-account (Settings > Private Integrations), with the
+  View Contacts and Edit Contacts scopes. Secret: only in Netlify.
+- `GHL_LOCATION_ID`: the Vyra sub-account's Location ID.
+
+Without them the form still works; the function just skips GoHighLevel.
