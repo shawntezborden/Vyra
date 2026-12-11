@@ -597,3 +597,24 @@ form .btn { align-self: flex-start; padding: 0 28px; }
   .nav-cta { padding: 0 14px; }
   .brand span { letter-spacing: .22em; }
 }
+
+/* Five trades (Dec 11): tab row and two ad spots per trade */
+.niches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.niche-body { padding: 14px 16px; }
+.niche-title { font-size: 18px; }
+.niche-sub { font-size: 13px; }
+.niche-go { width: 36px; height: 36px; }
+.trade-row { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.trade-copy { display: flex; flex-direction: column; gap: 14px; padding: 6px 24px 0 0; }
+.trade-copy h3 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+.trade-copy p { max-width: 440px; color: var(--body); }
+@media (max-width: 1100px) {
+  .niches { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 30%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px; margin: -6px; scrollbar-width: none; }
+  .niches::-webkit-scrollbar { display: none; }
+  .niche { scroll-snap-align: start; }
+}
+@media (max-width: 760px) {
+  .niches { grid-auto-columns: 62%; }
+  .trade-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trade-copy { grid-column: 1 / -1; padding: 0; }
+}
