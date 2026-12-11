@@ -208,12 +208,18 @@ const metaTrack = (event, params, eventID) => {
   });
 
   // Follow-up questions: a .branch group shows only for the answer it belongs to (on the book-a-call form,
-  // ad spend shows only after "Yes" to running ads). Hidden groups are disabled, so they aren't required or sent.
+  // ad spend shows only while "Ads" is ticked). Hidden groups are disabled, so they aren't required or sent.
   document.querySelectorAll('.brief-form').forEach((form) => {
     const branches = Array.from(form.querySelectorAll('.branch[data-branch]'));
     form.querySelectorAll('[data-branch-switch] input[type="radio"]').forEach((radio) => radio.addEventListener('change', () => {
       branches.forEach((b) => { const on = b.dataset.branch === radio.value; b.hidden = !on; b.disabled = !on; });
     }));
+    // Checkbox version: a .branch[data-when] group shows while that box is ticked (ad spend shows while "Ads" is ticked)
+    const boxes = Array.from(form.querySelectorAll('[data-branch-checks] input[type="checkbox"]'));
+    const whens = Array.from(form.querySelectorAll('.branch[data-when]'));
+    const syncWhens = () => whens.forEach((b) => { const on = boxes.some((x) => x.checked && x.value === b.dataset.when); b.hidden = !on; b.disabled = !on; });
+    boxes.forEach((x) => x.addEventListener('change', syncWhens));
+    syncWhens();
   });
 
   // Photo uploads: show what was picked, and allow up to 5
