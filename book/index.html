@@ -50,10 +50,13 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .ctas{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
 .note{margin-top:18px}
 .video{position:relative;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#d9d9d9 url(banner.jpg) center/cover no-repeat;border:1px solid #dcdcdc;box-shadow:0 30px 60px -30px rgba(20,22,26,.35)}
-.play{position:absolute;left:20px;bottom:18px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;padding:6px 16px 6px 6px;border-radius:999px;background:rgba(255,255,255,.88)}
-.play i{width:46px;height:46px;border-radius:50%;background:var(--btn);display:grid;place-items:center}
-.play i::after{content:"";border-left:13px solid var(--btnink);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
-.tag{position:absolute;top:18px;right:18px;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--mute);border:1px solid var(--line)}
+[hidden]{display:none!important}
+.video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.video.on video{opacity:1}
+.unmute{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(27,28,30,.72);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.unmute i{width:16px;height:14px;background:#fff;clip-path:polygon(0 30%,30% 30%,70% 0,70% 100%,30% 70%,0 70%)}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;border:0;background:var(--btn);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.vplay i{border-left:20px solid var(--btnink);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
 
 
 
@@ -221,9 +224,10 @@ header .btn{display:none}
 </div>
 <p class="note small">Booking a call is the only way to work with us. It takes about two minutes.</p>
 </div>
-<div class="video" role="img" aria-label="Spot for the two-minute hero video">
-<span class="tag">Hero video goes here</span>
-<div class="play"><i></i>Why knocking alone stops working · 2 min</div>
+<div class="video" id="hv">
+<video src="hero.mp4" poster="banner.jpg" playsinline preload="metadata" aria-label="Vyra intro video"></video>
+<button type="button" class="unmute" hidden><i></i>Tap to unmute</button>
+<button type="button" class="vplay" hidden aria-label="Play video"><i></i></button>
 </div>
 </div>
 </section>
@@ -300,5 +304,14 @@ header .btn{display:none}
 </footer>
 
 <div class="mbar"><a class="btn" href="apply.html">Book a call</a></div>
+<script>
+{const box=document.getElementById('hv'),v=box.querySelector('video'),um=box.querySelector('.unmute'),pb=box.querySelector('.vplay');
+const show=()=>box.classList.add('on');
+const unmute=()=>{v.muted=false;v.currentTime=0;v.play().catch(()=>{});um.hidden=true;pb.hidden=true;show()};
+um.addEventListener('click',unmute);pb.addEventListener('click',unmute);
+v.addEventListener('click',()=>{if(v.muted)unmute()});
+v.addEventListener('error',()=>v.remove());
+v.addEventListener('loadedmetadata',()=>{v.muted=false;v.play().then(show).catch(()=>{v.muted=true;v.play().then(()=>{show();um.hidden=false}).catch(()=>{pb.hidden=false})})},{once:true});}
+</script>
 </body>
 </html>

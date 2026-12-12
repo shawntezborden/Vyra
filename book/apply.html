@@ -58,6 +58,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 
 
 /* form */
+[hidden]{display:none!important}
 #lead,.done{max-width:640px;margin:36px auto 0;text-align:left}
 fieldset{border:0;margin:0 0 28px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px}
 legend{float:left;width:100%;font-weight:600;font-size:19px;margin-bottom:14px}
@@ -77,6 +78,8 @@ legend{float:left;width:100%;font-weight:600;font-size:19px;margin-bottom:14px}
 .chip input:checked+span{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .chip input:focus-visible+span{outline:2px solid #8e949d;outline-offset:2px}
 .hp{position:absolute;left:-9999px}
+.req{color:var(--mute);font-size:15px;margin:0 0 16px}
+.f.other{margin-top:-4px}
 .err{color:#b3261e;font-weight:500;margin:0 0 14px}
 .bad{border-color:#b3261e!important}
 #lead .btn{width:100%;margin-bottom:10px}
@@ -216,18 +219,23 @@ header .btn{display:none}
 <input type="hidden" name="source" value="landing-page">
 <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
+<p class="req">Every question is required unless it says Optional.</p>
 <fieldset><legend>Your company</legend>
 <label class="f">Company name<input name="company" required autocomplete="organization"></label>
 <label class="f">Website or Facebook page<input name="website" required></label>
 <div class="f"><span>What do you do?</span><div class="chips"><label class="chip"><input type="radio" name="trade" value="Roofing" required><span>Roofing</span></label><label class="chip"><input type="radio" name="trade" value="HVAC"><span>HVAC</span></label><label class="chip"><input type="radio" name="trade" value="Remodeling"><span>Remodeling</span></label><label class="chip"><input type="radio" name="trade" value="Solar"><span>Solar</span></label><label class="chip"><input type="radio" name="trade" value="Window cleaning"><span>Window cleaning</span></label><label class="chip"><input type="radio" name="trade" value="Other"><span>Other</span></label></div></div>
+<label class="f other" data-for="trade" hidden>What kind of work do you do?<input name="trade_other" required disabled></label>
 <label class="f">Where do you work?<input name="area" required placeholder="City or area"></label>
 <label class="f">Yearly revenue<select name="revenue" required><option value="">Choose one</option><option>Under $500,000</option><option>$500,000 to $1M</option><option>$1M to $3M</option><option>$3M to $10M</option><option>Over $10M</option></select></label>
 <label class="f">Average job size<select name="job_size" required><option value="">Choose one</option><option>Under $5,000</option><option>$5,000 to $10,000</option><option>$10,000 to $25,000</option><option>Over $25,000</option></select></label>
 </fieldset>
 
 <fieldset><legend>How you get jobs today</legend>
-<div class="f" id="srcs"><span>Where do most of your jobs come from? <em>Pick all that fit</em></span><div class="chips"><label class="chip"><input type="checkbox" name="job_sources" value="Door to door"><span>Door to door</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Referrals"><span>Referrals</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Ads"><span>Ads</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Home shows and events"><span>Home shows and events</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Other"><span>Other</span></label></div></div>
+<div class="f" id="srcs"><span>Where do most of your jobs come from?</span><div class="chips"><label class="chip"><input type="radio" name="job_sources" value="Door to door" required><span>Door to door</span></label><label class="chip"><input type="radio" name="job_sources" value="Referrals"><span>Referrals</span></label><label class="chip"><input type="radio" name="job_sources" value="Ads"><span>Ads</span></label><label class="chip"><input type="radio" name="job_sources" value="Home shows and events"><span>Home shows and events</span></label><label class="chip"><input type="radio" name="job_sources" value="Other"><span>Other</span></label></div></div>
+<label class="f other" data-for="job_sources" hidden>Where do most of your jobs come from?<input name="job_sources_other" required disabled></label>
+<div class="f" id="spend" hidden><span>How much do you spend on ads a month?</span><div class="chips"><label class="chip"><input type="radio" name="ad_spend" value="Under $1,000"><span>Under $1,000</span></label><label class="chip"><input type="radio" name="ad_spend" value="$1,000 to $5,000"><span>$1,000 to $5,000</span></label><label class="chip"><input type="radio" name="ad_spend" value="$5,000 to $10,000"><span>$5,000 to $10,000</span></label><label class="chip"><input type="radio" name="ad_spend" value="Over $10,000"><span>Over $10,000</span></label></div></div>
 <div class="f"><span>What's the biggest problem right now?</span><div class="chips col"><label class="chip"><input type="radio" name="problem" value="My door-to-door team isn't producing" required><span>My door-to-door team isn't producing</span></label><label class="chip"><input type="radio" name="problem" value="Not enough leads"><span>Not enough leads</span></label><label class="chip"><input type="radio" name="problem" value="Leads are low quality"><span>Leads are low quality</span></label><label class="chip"><input type="radio" name="problem" value="My agency isn't delivering"><span>My agency isn't delivering</span></label><label class="chip"><input type="radio" name="problem" value="Other"><span>Other</span></label></div></div>
+<label class="f other" data-for="problem" hidden>Tell us the biggest problem<input name="problem_other" required disabled></label>
 <label class="f">Anything else we should know? <em>Optional</em><textarea name="notes" rows="3"></textarea></label>
 </fieldset>
 
@@ -236,6 +244,7 @@ header .btn{display:none}
 <label class="f">Phone<input name="phone" type="tel" required autocomplete="tel"></label>
 <label class="f">Email<input name="email" type="email" required autocomplete="email"></label>
 <label class="f">How did you hear about us?<select name="heard_from" required><option value="">Choose one</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Google</option><option>A friend or referral</option><option>Other</option></select></label>
+<label class="f other" data-for="heard_from" hidden>Where did you hear about us?<input name="heard_from_other" required disabled></label>
 </fieldset>
 
 <p class="err" id="err" role="alert" hidden></p>
@@ -259,20 +268,26 @@ header .btn{display:none}
 <script>
 {const BOOK="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ";
 const f=document.getElementById('lead'),err=document.getElementById('err'),done=document.getElementById('done');
-const groups=['trade','job_sources','problem'];
+const spend=document.getElementById('spend');
+const btn=f.querySelector('button[type=submit],.btn[type=submit]')||f.querySelector('button');
+const groups=()=>['trade','job_sources','problem'].concat(spend.hidden?[]:['ad_spend']);
+f.querySelectorAll('input[name=job_sources]').forEach(r=>r.addEventListener('change',()=>{const ads=f.querySelector('input[name=job_sources]:checked')?.value==='Ads';spend.hidden=!ads;if(!ads)spend.querySelectorAll('input').forEach(i=>i.checked=false)}));
+const other=n=>{const v=f.elements[n].value,b=f.querySelector(`.other[data-for="${n}"]`),i=b.querySelector('input'),on=v==='Other';b.hidden=!on;i.disabled=!on;if(!on){i.value='';i.classList.remove('bad')}};
+['trade','job_sources','problem','heard_from'].forEach(n=>{f.querySelectorAll(`[name="${n}"]`).forEach(el=>el.addEventListener('change',()=>other(n)));other(n)});
 f.addEventListener('submit',async e=>{
 e.preventDefault();
 let first=null;
 f.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
-for(const el of f.querySelectorAll('input[required]:not([type=radio]),select[required]')){if(!el.checkValidity()){el.classList.add('bad');first=first||el}}
-for(const g of groups){if(!f.querySelector(`input[name="${g}"]:checked`)){const c=f.querySelector(`input[name="${g}"]`).closest('.chips');c.querySelectorAll('span').forEach(s=>s.classList.add('bad'));first=first||c}}
+for(const el of f.querySelectorAll('input[required]:not([type=radio]),select[required]')){if(!el.checkValidity()||(!el.disabled&&!el.value.trim())){el.classList.add('bad');first=first||el}}
+for(const g of groups()){if(!f.querySelector(`input[name="${g}"]:checked`)){const c=f.querySelector(`input[name="${g}"]`).closest('.chips');c.querySelectorAll('span').forEach(s=>s.classList.add('bad'));first=first||c}}
 if(first){err.textContent='Please fill in the highlighted questions.';err.hidden=false;first.scrollIntoView({block:'center'});return}
 err.hidden=true;
-const fd=new FormData(f);const picks=fd.getAll('job_sources');fd.delete('job_sources');fd.set('job_sources',picks.join(', '));const body=new URLSearchParams(fd).toString();
-let sent=false;
-try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=r.ok}catch(x){}
-if(sent&&window.self===window.top){location.href=BOOK;return}
-f.hidden=true;done.hidden=false;done.scrollIntoView({block:'center'});
+const body=new URLSearchParams(new FormData(f)).toString();
+if(window.self!==window.top){if(window.open(BOOK,'_blank'))return;f.hidden=true;done.hidden=false;done.scrollIntoView({block:'center'});return}
+btn.disabled=true;btn.textContent='Opening the calendar...';
+const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
+try{await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:ctl.signal})}catch(x){}
+location.href=BOOK;
 });
 f.addEventListener('change',e=>{const c=e.target.closest('.chips');if(c)c.querySelectorAll('.bad').forEach(s=>s.classList.remove('bad'));e.target.classList.remove('bad')});}
 </script>
