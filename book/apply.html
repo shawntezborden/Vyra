@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apply | Vyra</title>
+<meta name="description" content="Vyra makes and runs Meta and TikTok ads for home service companies, so homeowners who already want a quote come to your team. Book a call.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#1b1c1e;--mute:#62656b;--line:#e4e4e4;--panel:#f2f2f2;
+--btn:#1b1c1e;--btnink:#ffffff;
+--chrome:linear-gradient(135deg,#f6f6f6 0%,#b5b6b8 28%,#ffffff 46%,#8a8b8d 70%,#dcdcdc 100%)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(38px,6vw,64px)}
+h2{font-size:clamp(30px,4.2vw,46px)}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.lead{font-size:clamp(18px,1.8vw,21px);color:var(--mute);max-width:60ch}
+.small{font-size:14px;color:var(--mute)}
+
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.14em;font-size:15px}
+.brand img{width:40px;height:auto;display:block}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;background:var(--btn);color:var(--btnink);text-decoration:none;font-weight:600;font-size:16px;border:1px solid var(--btn);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.ghost:focus-visible,summary:focus-visible{outline:2px solid #8e949d;outline-offset:3px}
+.btn.sm{min-height:40px;padding:0 18px;font-size:15px}
+.ghost{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;text-decoration:none;font-weight:600;color:var(--ink);border-bottom:1px solid transparent}
+.ghost:hover{border-bottom-color:var(--ink)}
+
+/* hero */
+.hero{padding:64px 0 84px;border-top:0;background:linear-gradient(180deg,#ffffff 0%,#f1f1f1 100%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+.trades{font-size:15px;color:var(--mute);margin-bottom:22px}
+.hero h1{margin-bottom:22px}
+.hero .lead{margin-bottom:32px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.note{margin-top:18px}
+.video{position:relative;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#d9d9d9 url(banner.jpg) center/cover no-repeat;border:1px solid #dcdcdc;box-shadow:0 30px 60px -30px rgba(20,22,26,.35)}
+.play{position:absolute;left:20px;bottom:18px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;padding:6px 16px 6px 6px;border-radius:999px;background:rgba(255,255,255,.88)}
+.play i{width:46px;height:46px;border-radius:50%;background:var(--btn);display:grid;place-items:center}
+.play i::after{content:"";border-left:13px solid var(--btnink);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.tag{position:absolute;top:18px;right:18px;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--mute);border:1px solid var(--line)}
+
+
+
+/* form */
+#lead,.done{max-width:640px;margin:36px auto 0;text-align:left}
+fieldset{border:0;margin:0 0 28px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px}
+legend{float:left;width:100%;font-weight:600;font-size:19px;margin-bottom:14px}
+.f{display:block;margin-bottom:16px;font-size:15px;font-weight:500}
+.f:last-child{margin-bottom:0}
+.f>span{display:block;margin-bottom:8px}
+.f em{font-style:normal;color:var(--mute);font-weight:400}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fafafa;border:1px solid #d6d6d6;border-radius:12px;padding:12px 14px;min-height:48px}
+.f textarea{resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #8e949d;outline-offset:1px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #d6d6d6;border-radius:999px;background:#fafafa;font-weight:400;font-size:15px}
+.chips.col .chip span{border-radius:12px}
+.chip input:checked+span{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.chip input:focus-visible+span{outline:2px solid #8e949d;outline-offset:2px}
+.hp{position:absolute;left:-9999px}
+.err{color:#b3261e;font-weight:500;margin:0 0 14px}
+.bad{border-color:#b3261e!important}
+#lead .btn{width:100%;margin-bottom:10px}
+#lead .small{text-align:center}
+.done{text-align:center;padding:32px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.done h3{margin-bottom:6px}.done p{color:var(--mute);margin-bottom:20px}
+@media(max-width:640px){fieldset{padding:18px}}
+
+/* get */
+.wg{margin-top:36px;border-top:2px solid var(--ink)}
+.wgh,.wgr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
+.wgh{padding:14px 0;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+.wgr{padding:28px 0;border-bottom:1px solid var(--line)}
+.wgr h3{font-size:clamp(20px,2.2vw,26px);display:flex;gap:14px;align-items:center}
+.wgr h3::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--chrome);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.wgr p{font-size:18px;color:var(--mute)}
+@media(max-width:640px){.wgh{display:none}.wgr{grid-template-columns:minmax(0,1fr);gap:8px}.wgr p{padding-left:36px}}
+
+.get-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;margin-top:44px;align-items:start}
+.feats{display:grid;gap:30px}
+.feat{border-top:2px solid var(--ink);padding-top:18px}
+.feat h3{margin-bottom:8px}
+.feat p{color:var(--mute);font-size:16px}
+.dash{border-radius:22px;padding:24px;background:linear-gradient(160deg,#ffffff 0%,#eeeeee 100%);border:1px solid #dcdcdc;box-shadow:0 30px 60px -30px rgba(20,22,26,.3)}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.dhead span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpis span{display:block;font-size:13px;color:var(--mute)}
+.kpis b{font-size:clamp(20px,2.4vw,28px);font-weight:600;letter-spacing:-.02em}
+.dsub{font-size:14px;color:var(--mute);margin:20px 0 10px}
+.arows{display:grid;gap:8px}
+.arow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:12px;align-items:center;font-size:14px}
+.arow i{display:block;height:12px;border-radius:6px;background:var(--chrome);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.arow b{font-weight:600}
+.dnote{font-size:13px;color:var(--mute);margin-top:12px}
+.dcap{border-top:1px solid #dcdcdc;margin-top:18px;padding-top:18px}
+.dcap h3{margin-bottom:6px}.dcap p{color:var(--mute);font-size:16px}
+@media(max-width:900px){.get-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* problem */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px}
+.card{background:var(--panel);border-radius:18px;padding:32px}
+.card h3{margin-bottom:10px}
+.card p{color:var(--mute)}
+
+/* founder + compare */
+.founder .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.founder blockquote{margin:24px 0 18px;font-size:19px;color:var(--mute);max-width:52ch}
+.sig{font-weight:600}
+.compare{border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.crow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.crow:first-child{border-top:0;background:var(--panel);font-weight:600}
+.crow div{padding:16px 18px;font-size:16px}
+.crow div:first-child{color:var(--mute);font-size:14px}
+.crow div:last-child{font-weight:600}
+.crow:first-child div:last-child{background:var(--chrome);color:#0e0f11}
+
+/* offer */
+.offer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+.item{border-top:2px solid var(--ink);padding-top:18px}
+.item b{display:block;font-size:44px;line-height:1;font-weight:600;letter-spacing:-.03em;margin-bottom:12px}
+.item p{color:var(--mute);font-size:16px}
+.price{margin-top:36px}
+
+/* math */
+.math{background:linear-gradient(135deg,#f4f4f4 0%,#e6e6e6 100%)}
+.math .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.bars{display:grid;gap:18px}
+.bar span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.bar div{height:44px;border-radius:10px;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.bar .job{background:var(--btn);color:var(--btnink);width:100%}
+.bar .fee{background:var(--chrome);color:#0e0f11;width:30%;min-width:150px}
+
+/* fit */
+.fit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin-top:36px;padding:0;list-style:none}
+.fit li{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--line);font-size:18px}
+.fit li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--chrome);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;counter-reset:s}
+.step{padding:24px 22px 0 0;border-top:1px solid var(--line);position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-17px;left:0;width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--btnink);display:grid;place-items:center;font-weight:600;font-size:15px}
+.step h3{margin:18px 0 8px}
+.step p{color:var(--mute);font-size:16px}
+
+/* faq */
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:56px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:600;font-size:18px;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:16px;font-size:24px;font-weight:400;color:var(--mute)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--mute);padding:0 0 22px;max-width:62ch}
+
+/* close */
+.close{text-align:center;padding:110px 0}
+.apply{padding:56px 0 80px}
+.close{background:linear-gradient(180deg,#f1f1f1 0%,#ffffff 100%)}
+.close img{width:150px;height:auto;margin-bottom:22px}
+.close h2{font-size:clamp(36px,5.4vw,60px);margin-bottom:18px}
+.close .lead{margin:0 auto 32px}
+footer{border-top:1px solid var(--line);padding:28px 0 90px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;font-size:14px;color:var(--mute)}
+.mbar{display:none}
+
+@media(max-width:900px){
+.hero .wrap,.founder .wrap,.math .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+.offer-grid,.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px}
+section{padding:68px 0}
+}
+@media(max-width:640px){
+.two,.fit,.offer-grid,.steps{grid-template-columns:minmax(0,1fr)}
+.crow div{padding:13px 12px;font-size:15px}
+header .btn{display:none}
+.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.mbar .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<a class="brand" href="index.html" aria-label="Vyra"><img src="logo-sm.png" alt="">VYRA</a>
+<a class="ghost" href="index.html">Back</a>
+</div>
+</header>
+<main>
+<section class="close apply" id="book">
+<div class="wrap">
+<h2>Let's get you warm leads.</h2>
+<p class="lead">Answer a few questions so we come to the call ready. It takes about two minutes.</p>
+<form id="lead" name="landing-page" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+<input type="hidden" name="form-name" value="landing-page">
+<input type="hidden" name="source" value="landing-page">
+<p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+<fieldset><legend>Your company</legend>
+<label class="f">Company name<input name="company" required autocomplete="organization"></label>
+<label class="f">Website or Facebook page<input name="website" required></label>
+<div class="f"><span>What do you do?</span><div class="chips"><label class="chip"><input type="radio" name="trade" value="Roofing" required><span>Roofing</span></label><label class="chip"><input type="radio" name="trade" value="HVAC"><span>HVAC</span></label><label class="chip"><input type="radio" name="trade" value="Remodeling"><span>Remodeling</span></label><label class="chip"><input type="radio" name="trade" value="Solar"><span>Solar</span></label><label class="chip"><input type="radio" name="trade" value="Window cleaning"><span>Window cleaning</span></label><label class="chip"><input type="radio" name="trade" value="Other"><span>Other</span></label></div></div>
+<label class="f">Where do you work?<input name="area" required placeholder="City or area"></label>
+<label class="f">Yearly revenue<select name="revenue" required><option value="">Choose one</option><option>Under $500,000</option><option>$500,000 to $1M</option><option>$1M to $3M</option><option>$3M to $10M</option><option>Over $10M</option></select></label>
+<label class="f">Average job size<select name="job_size" required><option value="">Choose one</option><option>Under $5,000</option><option>$5,000 to $10,000</option><option>$10,000 to $25,000</option><option>Over $25,000</option></select></label>
+</fieldset>
+
+<fieldset><legend>How you get jobs today</legend>
+<div class="f" id="srcs"><span>Where do most of your jobs come from? <em>Pick all that fit</em></span><div class="chips"><label class="chip"><input type="checkbox" name="job_sources" value="Door to door"><span>Door to door</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Referrals"><span>Referrals</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Ads"><span>Ads</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Home shows and events"><span>Home shows and events</span></label><label class="chip"><input type="checkbox" name="job_sources" value="Other"><span>Other</span></label></div></div>
+<div class="f"><span>What's the biggest problem right now?</span><div class="chips col"><label class="chip"><input type="radio" name="problem" value="My door-to-door team isn't producing" required><span>My door-to-door team isn't producing</span></label><label class="chip"><input type="radio" name="problem" value="Not enough leads"><span>Not enough leads</span></label><label class="chip"><input type="radio" name="problem" value="Leads are low quality"><span>Leads are low quality</span></label><label class="chip"><input type="radio" name="problem" value="My agency isn't delivering"><span>My agency isn't delivering</span></label><label class="chip"><input type="radio" name="problem" value="Other"><span>Other</span></label></div></div>
+<label class="f">Anything else we should know? <em>Optional</em><textarea name="notes" rows="3"></textarea></label>
+</fieldset>
+
+<fieldset><legend>Your details</legend>
+<label class="f">Name<input name="name" required autocomplete="name"></label>
+<label class="f">Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+<label class="f">Email<input name="email" type="email" required autocomplete="email"></label>
+<label class="f">How did you hear about us?<select name="heard_from" required><option value="">Choose one</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Google</option><option>A friend or referral</option><option>Other</option></select></label>
+</fieldset>
+
+<p class="err" id="err" role="alert" hidden></p>
+<button class="btn" type="submit">Continue to book a call</button>
+<p class="small">Next: pick a time on our calendar.</p>
+</form>
+<div id="done" class="done" hidden>
+<h3>Thanks, you're almost done.</h3>
+<p>Pick a time for your call.</p>
+<a class="btn" href="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ">Pick a time</a>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<span>© 2026 Vyra</span>
+<span>vyracreate.com · contact@vyracreate.com</span>
+</div>
+</footer>
+<script>
+{const BOOK="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ";
+const f=document.getElementById('lead'),err=document.getElementById('err'),done=document.getElementById('done');
+const groups=['trade','job_sources','problem'];
+f.addEventListener('submit',async e=>{
+e.preventDefault();
+let first=null;
+f.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
+for(const el of f.querySelectorAll('input[required]:not([type=radio]),select[required]')){if(!el.checkValidity()){el.classList.add('bad');first=first||el}}
+for(const g of groups){if(!f.querySelector(`input[name="${g}"]:checked`)){const c=f.querySelector(`input[name="${g}"]`).closest('.chips');c.querySelectorAll('span').forEach(s=>s.classList.add('bad'));first=first||c}}
+if(first){err.textContent='Please fill in the highlighted questions.';err.hidden=false;first.scrollIntoView({block:'center'});return}
+err.hidden=true;
+const fd=new FormData(f);const picks=fd.getAll('job_sources');fd.delete('job_sources');fd.set('job_sources',picks.join(', '));const body=new URLSearchParams(fd).toString();
+let sent=false;
+try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=r.ok}catch(x){}
+if(sent&&window.self===window.top){location.href=BOOK;return}
+f.hidden=true;done.hidden=false;done.scrollIntoView({block:'center'});
+});
+f.addEventListener('change',e=>{const c=e.target.closest('.chips');if(c)c.querySelectorAll('.bad').forEach(s=>s.classList.remove('bad'));e.target.classList.remove('bad')});}
+</script>
+</body>
+</html>

@@ -56,6 +56,35 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .tag{position:absolute;top:18px;right:18px;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--mute);border:1px solid var(--line)}
 
 
+
+/* form */
+#lead,.done{max-width:640px;margin:36px auto 0;text-align:left}
+fieldset{border:0;margin:0 0 28px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px}
+legend{float:left;width:100%;font-weight:600;font-size:19px;margin-bottom:14px}
+.f{display:block;margin-bottom:16px;font-size:15px;font-weight:500}
+.f:last-child{margin-bottom:0}
+.f>span{display:block;margin-bottom:8px}
+.f em{font-style:normal;color:var(--mute);font-weight:400}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fafafa;border:1px solid #d6d6d6;border-radius:12px;padding:12px 14px;min-height:48px}
+.f textarea{resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #8e949d;outline-offset:1px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #d6d6d6;border-radius:999px;background:#fafafa;font-weight:400;font-size:15px}
+.chips.col .chip span{border-radius:12px}
+.chip input:checked+span{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.chip input:focus-visible+span{outline:2px solid #8e949d;outline-offset:2px}
+.hp{position:absolute;left:-9999px}
+.err{color:#b3261e;font-weight:500;margin:0 0 14px}
+.bad{border-color:#b3261e!important}
+#lead .btn{width:100%;margin-bottom:10px}
+#lead .small{text-align:center}
+.done{text-align:center;padding:32px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.done h3{margin-bottom:6px}.done p{color:var(--mute);margin-bottom:20px}
+@media(max-width:640px){fieldset{padding:18px}}
+
 /* get */
 .wg{margin-top:36px;border-top:2px solid var(--ink)}
 .wgh,.wgr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
@@ -175,7 +204,7 @@ header .btn{display:none}
 <header>
 <div class="wrap">
 <a class="brand" href="#top" aria-label="Vyra"><img src="logo-sm.png" alt="">VYRA</a>
-<a class="btn sm" href="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ">Book a call</a>
+<a class="btn sm" href="apply.html">Book a call</a>
 </div>
 </header>
 
@@ -187,7 +216,7 @@ header .btn{display:none}
 <h1>Your reps should be closing, not knocking.</h1>
 <p class="lead">Vyra makes and runs your Meta and TikTok ads, so homeowners who already want a quote come to your team. Built for owner-run home service companies doing $1M+ a year.</p>
 <div class="ctas">
-<a class="btn" href="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ">Book a call</a>
+<a class="btn" href="apply.html">Book a call</a>
 <a class="ghost" href="#get">See what you get</a>
 </div>
 <p class="note small">Booking a call is the only way to work with us. It takes about two minutes.</p>
@@ -208,7 +237,7 @@ header .btn{display:none}
 <div class="wgr"><h3>We manage your ads and campaigns</h3><p>No micromanaging and no checking your phone all day. You spend your time on the work that matters.</p></div>
 <div class="wgr"><h3>You get your own dashboard</h3><p>You're not hoping for the best or taking our word for it. You see the simple numbers and know if it's worth it.</p></div>
 </div>
-<div class="ctas" style="margin-top:40px"><a class="btn" href="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ">Book a call</a></div>
+<div class="ctas" style="margin-top:40px"><a class="btn" href="apply.html">Book a call</a></div>
 </div>
 </section>
 
@@ -258,7 +287,7 @@ header .btn{display:none}
 <img src="logo.png" alt="Vyra">
 <h2>Stop chasing doors.</h2>
 <p class="lead">Book a call and we'll show you what this could look like for your company.</p>
-<a class="btn" href="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ">Book a call</a>
+<a class="btn" href="apply.html">Book a call</a>
 </div>
 </section>
 </main>
@@ -270,6 +299,6 @@ header .btn{display:none}
 </div>
 </footer>
 
-<div class="mbar"><a class="btn" href="https://api.leadconnectorhq.com/widget/booking/bwWpVJ9fkoz707HPRfGJ">Book a call</a></div>
+<div class="mbar"><a class="btn" href="apply.html">Book a call</a></div>
 </body>
 </html>
