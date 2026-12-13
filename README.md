@@ -20,26 +20,31 @@ dashboard/      the client dashboard at vyracreate.com/dashboard/ (see "Client d
 
 `dashboard/` is the page each ads client opens to see their numbers, at vyracreate.com/dashboard/. It shows what they put in (ad spend plus retainer), what came back (revenue from their jobs) and their profit, a chart of running totals, every ad stat with a plain-English line under it, and a month-by-month table. It works for lifetime or one month at a time. It only shows numbers: the leads themselves and the follow-up stay in GoHighLevel. It isn't linked from the site, and search engines are told not to list it.
 
-Every client uses the same address. They log in with their email: Supabase emails them a one-tap link, with no password, and they only ever see their own client's numbers. Vyra staff linked to several clients get a menu at the top to switch between them.
+Every client uses the same address. They log in with their email: Vyra emails them a one-tap link, with no password, and they only ever see their own client's numbers. Vyra staff linked to several clients get a menu at the top to switch between them.
+
+**Demo for prospects:** vyracreate.com/dashboard/demo is the same page with made-up numbers for a roofing company, no login, a note saying it's a demo and a Book a call button. `netlify.toml` serves the dashboard page at that address, and `app.js` switches to the demo when it sees it.
 
 ```
-dashboard/index.html      the page, with the login screen
-dashboard/dashboard.css   its styles (colors, fonts and buttons come from styles.css)
-dashboard/dashboard.js    the math and the chart
-dashboard/app.js          the login, and loading the logged-in client's numbers from Supabase
-dashboard/config.js       the Supabase address and public key
-dashboard/sample-data.js  made-up numbers for a roofing client, shown when config.js has no key
-supabase/schema.sql       the tables and access rules (already set up in the Vyra Supabase project)
+dashboard/index.html              the page, with the login screen
+dashboard/dashboard.css           its styles (colors, fonts and buttons come from styles.css)
+dashboard/dashboard.js            the math and the chart
+dashboard/app.js                  the login, the demo, and loading the logged-in client's numbers from Supabase
+dashboard/config.js               the Supabase address and public key
+dashboard/sample-data.js          made-up numbers for a roofing client (the demo, or when config.js has no key)
+supabase/schema.sql               the tables and access rules
+supabase/meta-sync.sql            the hourly Meta sync: its tables, key and schedule
+supabase/functions/meta-sync/     the sync itself (a Supabase Edge Function)
 ```
 
-**Supabase (project "Vyra").** The tables and access rules in `supabase/schema.sql` are set up. A logged-in person can read only the clients they're linked to, nobody can change numbers from the page, and logged-out visitors can't read anything. Still to do in the Supabase dashboard, under Authentication:
+**Supabase (project "Vyra").** Everything in the two `.sql` files is set up. A logged-in person can read only the clients they're linked to, nobody can change numbers from the page, and logged-out visitors can't read anything. Under Authentication: the Site URL is `https://vyracreate.com` with `https://vyracreate.com/dashboard/` as a Redirect URL, new sign-ups are off (only people you add can log in), and login emails go out from Vyra <contact@vyracreate.com> through Google Workspace (Emails > SMTP Settings, with a Google app password). The Magic link email is Vyra's own design, and its button goes straight to `{{ .SiteURL }}/dashboard/?token_hash={{ .TokenHash }}&type=email`. Supabase sends up to 30 emails an hour this way. If that's ever not enough, switch the SMTP settings to Resend.
 
-1. **URL Configuration:** set Site URL to `https://vyracreate.com` and add `https://vyracreate.com/dashboard/` under Redirect URLs.
-2. **Sign In / Providers:** turn off "Allow new users to sign up", so only people you add can log in.
-3. **Emails > SMTP Settings:** before clients log in, send login emails through Resend (free for 3,000 emails a month, 100 a day). Supabase's own sender only reaches your own team and sends 2 emails an hour, so it's only good for testing with your own email.
-4. **Emails > Magic Link (optional):** so the link in the email is a vyracreate.com link, set the link to `{{ .SiteURL }}/dashboard/?token_hash={{ .TokenHash }}&type=email`. The page handles both kinds of link.
+**Adding a client:**
 
-**Adding a client:** add their business to `clients`, add their email under Authentication > Users > Add user, then link the two in `client_users` (the steps are at the bottom of `supabase/schema.sql`). Link your own login to every client so you can open all of them.
+1. Add their business to `clients`, with `meta_account_id` set to their ad account number (the digits after `act_` in Ads Manager).
+2. Authentication > Users > Add user > **Create new user**, with their email and "Auto Confirm User" on. Don't use "Send invitation": that email isn't set up to open the dashboard.
+3. Link the two in `client_users`, and link your own login to every client so you can open all of them.
+
+The exact SQL is at the bottom of `supabase/schema.sql`. Their ads start showing up within the hour.
 
 How the numbers work:
 
@@ -47,13 +52,16 @@ How the numbers work:
 - **ROAS** = revenue ÷ ad spend. Meta doesn't know what a job paid, so revenue comes from GoHighLevel: a job counts once its deal is marked won, with the amount.
 - In the monthly view, arrows compare each number with the month before. While a month is still going, only rates are compared, because totals, close rate and frequency keep changing until the month ends.
 
-Still to build, to fill the tables:
+**Ad numbers (Meta), built:** every hour, at 17 past, a job in the database calls `supabase/functions/meta-sync`. For every client with a `meta_account_id`, it pulls daily spend, impressions, link clicks and leads into `ad_daily`, and people reached per month and for all time into `reach` (reach can't be added up across days). The first pull brings in everything since the client's start date. After that it re-pulls the last 35 days every hour, because Meta keeps adjusting recent days.
 
-1. **Ad numbers (Meta Marketing API):** a Netlify scheduled function pulls each client's daily spend, impressions, link clicks and leads every hour into `ad_daily`. Reach goes into `reach` per month and for all time, because it can't be added up across days.
-2. **Appointments and jobs (GoHighLevel):** the same function pulls appointments booked and deals marked won, with each deal's amount and contact ID, so repeat jobs from one customer add up for lifetime value.
-3. **Retainer payments:** from Stripe, or added by hand.
+- It reads ads with a token from Vyra's Meta app. The token is saved in Supabase as the Edge Function secret `META_ACCESS_TOKEN`, never in a file.
+- If the token stops working, or a client's ad account isn't shared with Vyra, it waits 6 hours before trying that client again, so failed calls don't pile up.
+- Each run is logged in `sync_runs`. Meta's full access needs 500 calls in 15 days with under 15% failing. The check for that, and how to run the sync right away, are at the bottom of `supabase/meta-sync.sql`.
 
-The function writes with Supabase's secret key, kept only in Netlify's environment variables, never in a file.
+Still to build:
+
+1. **Appointments and jobs (GoHighLevel):** pull appointments booked and deals marked won, with each deal's amount and contact ID, so repeat jobs from one customer add up for lifetime value.
+2. **Retainer payments:** from Stripe, or added by hand.
 
 ## Before you launch
 

@@ -106,9 +106,11 @@ grant select on public.clients, public.client_users, public.ad_daily, public.rea
 revoke all on all tables in schema public from anon;
 
 -- Adding a client:
---   1. insert into public.clients (name, trade, start_date, retainer)
---        values ('Summit Roofing', 'Roofing', '2027-01-01', 2500) returning id;
+--   1. insert into public.clients (name, trade, start_date, retainer, meta_account_id)
+--        values ('Summit Roofing', 'Roofing', '2027-01-01', 2500, '1234567890') returning id;
+--      meta_account_id is their ad account number, the digits after "act_" (see meta-sync.sql).
 --   2. Authentication > Users > Add user > Create new user: their email, "Auto Confirm User" on, no password needed.
+--      Not "Send invitation": that email isn't set up to open the dashboard.
 --   3. insert into public.client_users (user_id, client_id)
 --        select id, '<the client id from step 1>' from auth.users where email = 'owner@summitroofing.com';
 --   Do step 3 with your own email too, so you can open every client's dashboard.

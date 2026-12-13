@@ -13,7 +13,15 @@
   const VIEWS = ['db-loading', 'db-login', 'db-message', 'main'];
   const show = (id) => VIEWS.forEach((v) => { $(v).hidden = v !== id; });
 
-  if (!cfg.supabaseUrl || !cfg.supabaseKey) {
+  // vyracreate.com/dashboard/demo is this same page with the sample numbers and no login, for people
+  // deciding whether to work with Vyra (netlify.toml serves this page at that address)
+  const demo = /^\/dashboard\/demo(\/|$)/.test(location.pathname);
+  if (demo || !cfg.supabaseUrl || !cfg.supabaseKey) {
+    if (demo) {
+      document.title = 'Dashboard demo | Vyra';
+      $('db-demo-cta').hidden = false;
+      $('db-demo-note').hidden = false;
+    }
     show('main');
     window.VyraDashboard.start(window.VYRA_SAMPLE);
     return;

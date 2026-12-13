@@ -54,6 +54,10 @@
 
 .db-main { display: flex; flex-direction: column; gap: 20px; padding-top: clamp(24px, 4vw, 44px); padding-bottom: 72px; }
 
+/* public demo (vyracreate.com/dashboard/demo): a note up top and a Book a call button in the bar */
+.db-demo-cta { flex: none; margin-left: auto; }
+.db-demo-note { margin-bottom: -4px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
 /* summary head + period control */
 .db-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .db-title-row { display: flex; align-items: center; gap: 14px; }

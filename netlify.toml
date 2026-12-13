@@ -7,3 +7,15 @@
 
 [functions]
   directory = "netlify/functions"
+
+# The public dashboard demo is the client dashboard page showing sample numbers, with no login
+# (dashboard/app.js switches to the demo when it sees this address)
+[[redirects]]
+  from = "/dashboard/demo"
+  to = "/dashboard/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard/demo/*"
+  to = "/dashboard/index.html"
+  status = 200
