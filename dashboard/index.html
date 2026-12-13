@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your dashboard | Vyra</title>
+  <meta name="description" content="Your Vyra dashboard: what you put in, what came back, and every ad stat in plain English.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F4F4F5">
+
+  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+
+  <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/dashboard/dashboard.css">
+  <!-- config.js holds the Supabase settings. With no key there, the page shows sample-data.js instead of a login (see README). -->
+  <script src="/dashboard/config.js" defer></script>
+  <script src="/dashboard/sample-data.js" defer></script>
+  <script src="/dashboard/dashboard.js" defer></script>
+  <script src="/dashboard/app.js" defer></script>
+</head>
+<body class="db">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="db-top">
+  <div class="db-top-inner container">
+    <a class="brand db-brand" href="/" aria-label="Vyra home">
+      <img src="/assets/brand/vyra-mark-chrome-small.png" alt="" width="44" height="25">
+      <span>VYRA</span>
+    </a>
+    <p class="db-client" id="db-client-name">Dashboard</p>
+    <!-- Vyra staff linked to more than one client pick which one to look at -->
+    <label class="db-pick" id="db-pick-wrap" hidden><span class="sr-only">Client</span><select id="db-pick"></select></label>
+    <div class="db-account" id="db-account" hidden>
+      <button class="btn btn-line btn-sm" type="button" id="db-signout">Log out</button>
+    </div>
+  </div>
+</header>
+
+<div class="db-gate" id="db-loading" role="status"><p>Loading your numbers&hellip;</p></div>
+
+<!-- LOGIN: email in, one-tap link back, no password -->
+<section class="db-gate" id="db-login" aria-labelledby="db-login-title" hidden>
+  <div class="db-gate-card">
+    <img class="db-gate-mark" src="/assets/brand/vyra-mark-chrome-small.png" alt="" width="72" height="41">
+    <div class="db-gate-step" id="db-login-ask">
+      <h1 class="db-gate-title" id="db-login-title">Log in to your dashboard</h1>
+      <p class="db-gate-text">Type the email you gave Vyra. We&rsquo;ll email you a link that logs you in. No password needed.</p>
+      <form class="db-gate-form" id="db-login-form" novalidate>
+        <label class="sr-only" for="db-email">Email</label>
+        <input class="db-input" type="email" id="db-email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@yourcompany.com" required>
+        <button class="btn btn-silver db-gate-btn" type="submit" id="db-login-btn">Email me a login link</button>
+      </form>
+    </div>
+    <div class="db-gate-step" id="db-login-sent" hidden>
+      <h1 class="db-gate-title">Check your email</h1>
+      <p class="db-gate-text">We sent a login link to <strong id="db-sent-to"></strong>. Tap it to open your dashboard. It works for 1 hour.</p>
+      <button class="link-btn" type="button" id="db-login-again">Use a different email</button>
+    </div>
+    <p class="db-gate-msg" id="db-login-msg" role="alert" hidden></p>
+  </div>
+</section>
+
+<section class="db-gate" id="db-message" aria-labelledby="db-message-title" hidden>
+  <div class="db-gate-card">
+    <img class="db-gate-mark" src="/assets/brand/vyra-mark-chrome-small.png" alt="" width="72" height="41">
+    <h1 class="db-gate-title" id="db-message-title"></h1>
+    <p class="db-gate-text" id="db-message-text"></p>
+    <button class="btn btn-line db-gate-btn" type="button" id="db-message-signout">Log out</button>
+  </div>
+</section>
+
+<main id="main" class="container db-main" hidden>
+
+  <!-- SUMMARY -->
+  <section class="db-head" aria-labelledby="db-title">
+    <div class="db-title-row">
+      <h1 class="db-title" id="db-title">Summary</h1>
+      <span class="tag tag-mono" id="db-sample-tag">Sample data</span>
+    </div>
+
+    <!-- One period control scopes everything below it -->
+    <div class="db-period">
+      <div class="db-seg" role="group" aria-label="Time period">
+        <button type="button" data-mode="lifetime" aria-pressed="true">Lifetime</button>
+        <button type="button" data-mode="month" aria-pressed="false">Monthly</button>
+      </div>
+      <div class="db-month" id="db-month" hidden>
+        <button type="button" class="db-step" data-step="-1" aria-label="Previous month">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>
+        </button>
+        <span class="db-month-label" id="db-month-label" aria-live="polite"></span>
+        <button type="button" class="db-step" data-step="1" aria-label="Next month">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <p class="db-sentence" id="db-sentence" aria-live="polite"></p>
+
+  <div class="db-tiles" id="db-tiles"></div>
+
+  <!-- CHART -->
+  <section class="db-card db-chart-card" aria-labelledby="db-chart-title">
+    <div class="db-card-head">
+      <div class="db-chart-titles">
+        <h2 class="db-h3" id="db-chart-title">Revenue vs. what you put in</h2>
+        <ul class="db-legend" aria-label="Lines on the chart">
+          <li><i class="db-key db-key-rev" aria-hidden="true"></i>Revenue</li>
+          <li><i class="db-key db-key-put" aria-hidden="true"></i>Put in (ads + retainer)</li>
+        </ul>
+      </div>
+      <div class="db-seg db-seg-sm" role="group" aria-label="Show as">
+        <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+        <button type="button" data-view="table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+    <div class="db-chart" id="db-chart" tabindex="0" aria-describedby="db-chart-help"></div>
+    <p class="db-help" id="db-chart-help">Running totals. Hover or use the arrow keys to see any day. The gap between the lines is your profit, or your loss when the gray line is on top.</p>
+    <div class="table-wrap db-chart-table" id="db-chart-table" hidden></div>
+  </section>
+
+  <!-- ALL STATS -->
+  <section class="db-section" aria-labelledby="db-stats-title">
+    <div class="db-section-head">
+      <h2 class="db-h2" id="db-stats-title">All stats</h2>
+      <p class="db-section-sub" id="db-stats-sub"></p>
+    </div>
+
+    <ol class="db-funnel" id="db-funnel" aria-label="How your ads turned into jobs"></ol>
+
+    <h3 class="db-group">Results</h3>
+    <div class="db-stats" id="db-stats-results"></div>
+
+    <h3 class="db-group">Ads</h3>
+    <div class="db-stats" id="db-stats-ads"></div>
+  </section>
+
+  <!-- MONTH BY MONTH (lifetime view) -->
+  <section class="db-section" id="db-months-section" aria-labelledby="db-months-title">
+    <div class="db-section-head">
+      <h2 class="db-h2" id="db-months-title">Month by month</h2>
+      <p class="db-section-sub">Tap a month to open it.</p>
+    </div>
+    <div class="table-wrap db-months" id="db-months"></div>
+  </section>
+
+  <footer class="db-foot">
+    <p>Ad numbers come from Meta and refresh every hour. Appointments and jobs come from GoHighLevel: a job counts once its deal is marked won, with the amount. Profit here is revenue minus ad spend and your Vyra retainer, before your own job costs.</p>
+    <p>Questions? <a class="link" href="mailto:contact@vyracreate.com">contact@vyracreate.com</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,240 @@
+/* Vyra client dashboard. Colors, fonts and buttons come from /styles.css. */
+
+.db {
+  background: var(--gray);
+  --good: #006C10;   /* a number moved the right way */
+  --bad: #B42A2A;    /* a number moved the wrong way */
+  --put: #8E8E93;    /* the "put in" line on the chart */
+  --card: var(--white);
+}
+.db ul, .db ol { margin: 0; padding: 0; list-style: none; }
+
+/* top bar */
+.db-top {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(255, 255, 255, .88);
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--line-2);
+}
+.db-top-inner { height: 64px; display: flex; align-items: center; gap: 16px; }
+.db-client {
+  flex: 1; min-width: 0; padding-left: 16px; border-left: 1px solid var(--line);
+  font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* log out, and the client picker for Vyra staff */
+.db-account { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.db-pick { flex: 1; min-width: 0; padding-left: 16px; border-left: 1px solid var(--line); }
+.db-pick select {
+  max-width: 100%; height: 40px; padding: 0 34px 0 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23111113' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 14px center;
+  -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-overflow: ellipsis; cursor: pointer;
+}
+
+/* login, loading and message screens */
+.db-gate { min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); display: grid; place-items: center; padding: 32px var(--pad) 64px; }
+.db-gate > p { font-size: 15px; color: var(--muted); }
+.db-gate-card {
+  width: min(100%, 430px); display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 5vw, 36px);
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: 0 40px 80px -48px rgba(17, 17, 19, .28);
+}
+.db-gate-mark { width: 72px; height: auto; margin-bottom: 4px; }
+.db-gate-step { display: flex; flex-direction: column; gap: 12px; }
+.db-gate-step .link-btn { align-self: flex-start; }
+.db-gate-title { font-size: clamp(26px, 3vw, 30px); line-height: 1.1; font-weight: 400; letter-spacing: -0.035em; }
+.db-gate-text { font-size: 15px; line-height: 1.55; color: var(--body); overflow-wrap: anywhere; }
+.db-gate-text strong { color: var(--ink); font-weight: 500; }
+.db-gate-form { display: grid; gap: 10px; margin-top: 6px; }
+.db-input { width: 100%; height: 52px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); font-size: 16px; color: var(--ink); }
+.db-input::placeholder { color: var(--soft); }
+.db-input:focus { outline: 0; border-color: var(--ink); }
+.db-gate-btn { width: 100%; }
+.db-gate-btn:disabled { opacity: .6; cursor: default; }
+.db-gate-msg { font-size: 14px; line-height: 1.5; color: var(--bad); }
+
+.db-main { display: flex; flex-direction: column; gap: 20px; padding-top: clamp(24px, 4vw, 44px); padding-bottom: 72px; }
+
+/* summary head + period control */
+.db-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.db-title-row { display: flex; align-items: center; gap: 14px; }
+.db-title { font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; font-weight: 400; letter-spacing: -0.045em; }
+.db-title-row .tag-mono { background: var(--white); border: 1px solid var(--line); }
+
+.db-period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.db-seg { display: inline-flex; padding: 4px; gap: 2px; background: var(--white); border: 1px solid var(--line); border-radius: 999px; }
+.db-seg button {
+  height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent;
+  font-size: 14px; color: var(--text); cursor: pointer; transition: background-color .15s, color .15s;
+}
+.db-seg button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.db-seg-sm button { height: 30px; padding: 0 12px; font-size: 13px; }
+.db-month { display: inline-flex; align-items: center; gap: 4px; padding: 4px; background: var(--white); border: 1px solid var(--line); border-radius: 999px; }
+.db-step {
+  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer;
+}
+.db-step:disabled { color: #C7C7CC; cursor: default; background: transparent !important; }
+.db-month-label { min-width: 138px; text-align: center; font-size: 14px; font-weight: 500; }
+
+/* the plain-English line */
+.db-sentence { max-width: 920px; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; letter-spacing: -0.01em; color: var(--body); text-wrap: pretty; }
+.db-sentence strong { color: var(--ink); font-weight: 500; }
+
+/* the four boxes */
+.db-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.db-tile {
+  min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 20px 20px 18px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+}
+.db-tile-label { font-size: 14px; color: var(--muted); }
+.db-tile-value { font-size: clamp(28px, 3.1vw, 40px); line-height: 1.08; font-weight: 400; letter-spacing: -0.035em; white-space: nowrap; }
+.db-tile-note { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.db-tile-hero {
+  border-color: #C4C6CB;
+  background: linear-gradient(165deg, #FFFFFF 0%, #EEEFF1 44%, #DCDEE2 56%, #F4F4F6 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 1px 2px rgba(17, 17, 19, .06), 0 14px 30px -18px rgba(17, 17, 19, .35);
+}
+.db-tile-hero .db-tile-label, .db-tile-hero .db-tile-note { color: #55555C; }
+
+/* change vs last month */
+.db-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.db-delta svg { flex: none; }
+.db-delta.is-good { color: var(--good); }
+.db-delta.is-bad { color: var(--bad); }
+.db-delta-vs { color: var(--muted); }
+
+/* cards */
+.db-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(16px, 2.4vw, 24px); }
+.db-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.db-h3 { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+.db-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px !important; font-size: 13px; color: var(--muted); }
+.db-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.db-key { display: inline-block; width: 16px; height: 2px; border-radius: 2px; }
+.db-key-rev { background: var(--ink); }
+.db-key-put { background: var(--put); }
+
+/* chart */
+.db-chart { position: relative; margin-top: 14px; border-radius: 10px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* Phones: holding a finger on the chart moves through the days instead of selecting text or opening the copy menu */
+.db-chart, .db-chart * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.db-chart:focus-visible { outline-offset: 6px; }
+.db-chart svg { width: 100%; height: auto; overflow: visible; }
+.db-chart .tick { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.db-chart .end { font-family: var(--sans); font-size: 12px; font-weight: 500; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.db-chart .end-put { fill: var(--text); font-weight: 400; }
+.db-help { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.db-chart-table { margin-top: 14px; max-height: 420px; overflow: auto; }
+.db-chart-table table, .db-months table { min-width: 520px; }
+
+.db-tip {
+  position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; min-width: 178px;
+  padding: 10px 12px; background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 16px 36px -16px rgba(17, 17, 19, .3); font-size: 13px;
+}
+.db-tip-date { margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+.db-tip-row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 8px; padding: 2px 0; }
+.db-tip-row strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.db-tip-row span:last-child { color: var(--muted); }
+.db-tip-row .db-key { width: 14px; }
+.db-tip-profit { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-2); }
+
+/* sections */
+.db-section { margin-top: 40px; }
+.db-section-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.db-h2 { font-size: clamp(26px, 2.8vw, 34px); line-height: 1.1; font-weight: 400; letter-spacing: -0.035em; }
+.db-section-sub { max-width: 680px; font-size: 15px; color: var(--body); }
+.db-group { margin: 24px 0 10px; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* how ads turned into jobs */
+.db-funnel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--white); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.db-funnel li { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; }
+.db-funnel li + li { border-left: 1px solid var(--line-2); }
+.db-funnel li + li::before {
+  content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+  background: var(--white); border-top: 1px solid var(--line); border-right: 1px solid var(--line); transform: rotate(45deg);
+}
+.db-funnel span { font-size: 13px; color: var(--muted); }
+.db-funnel strong { font-size: 24px; font-weight: 400; letter-spacing: -0.03em; }
+
+/* stat cards */
+.db-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.db-stat { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+.db-stat-label { font-size: 14px; font-weight: 500; }
+.db-stat-sub { font-weight: 400; color: var(--muted); }
+.db-stat-value { margin-top: 4px; font-size: 28px; line-height: 1.1; font-weight: 400; letter-spacing: -0.03em; white-space: nowrap; }
+.db-stat-note { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.db-stat .db-delta { margin-top: 2px; }
+
+/* tables */
+.db .table-wrap { background: var(--white); border-color: var(--line); }
+.db .table-wrap th { white-space: nowrap; }
+.db th.num, .db td.num { text-align: right; }
+.db-months tbody tr { cursor: pointer; transition: background-color .12s; }
+.db-row-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.db-soft { color: var(--muted); }
+.db-months tbody th, .db-months tfoot th { padding: 14px 18px; border-top: 1px solid var(--line-2); color: var(--ink); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
+.db-months tfoot th, .db-months tfoot td { font-weight: 500; border-top: 1px solid var(--line); }
+
+/* footer */
+.db-foot { display: grid; gap: 6px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.55; color: var(--muted); max-width: 760px; }
+
+/* hover only where there's a mouse, so taps on a phone don't leave buttons stuck gray */
+@media (hover: hover) {
+  .db-seg button:not([aria-pressed="true"]):hover { color: var(--ink); background: #F2F2F3; }
+  .db-step:hover { background: #F2F2F3; }
+  .db-months tbody tr:hover { background: #FAFAFA; }
+  .db-row-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* responsive */
+@media (max-width: 980px) {
+  .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db-funnel { grid-template-columns: minmax(0, 1fr); }
+  .db-funnel li { flex-direction: row; align-items: baseline; justify-content: space-between; padding: 12px 16px; }
+  .db-funnel li + li { border-left: 0; border-top: 1px solid var(--line-2); }
+  .db-funnel li + li::before { left: 24px; top: -6px; margin-top: 0; transform: rotate(135deg); }
+  .db-funnel strong { font-size: 20px; }
+}
+@media (max-width: 640px) {
+  .db-brand span { display: none; }
+  .db-client { padding-left: 12px; }
+  .db-head { align-items: flex-start; }
+  .db-period { width: 100%; }
+  .db-seg:not(.db-seg-sm) { flex: 1; }
+  .db-seg:not(.db-seg-sm) button { flex: 1; }
+  .db-month { width: 100%; justify-content: space-between; }
+  .db-tile { padding: 16px 14px 14px; gap: 4px; }
+  .db-tile-label { font-size: 13px; }
+  .db-tile-value { font-size: clamp(22px, 6.4vw, 28px); }
+  .db-tile-note { font-size: 12px; }
+  .db-stat { padding: 14px; }
+  .db-stat-value { font-size: 24px; }
+
+  /* Chart table: four columns fit on a phone, and every row shows (the page scrolls, not a box inside it) */
+  .db-chart-table { max-height: none; }
+  .db-chart-table table { min-width: 0; font-size: 13px; }
+  .db-chart-table th, .db-chart-table td { padding: 11px 6px; }
+  .db-chart-table th:first-child, .db-chart-table td:first-child { padding-left: 12px; }
+  .db-chart-table th:last-child, .db-chart-table td:last-child { padding-right: 12px; }
+
+  /* Month by month: each month becomes a card with every number labeled, so nothing needs a sideways scroll */
+  .db-months { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .db-months table { display: block; min-width: 0; }
+  .db-months thead { display: none; }
+  .db-months tbody, .db-months tfoot { display: grid; gap: 10px; }
+  .db-months tfoot { margin-top: 10px; }
+  .db-months tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; padding: 14px 16px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+  .db-months tbody th, .db-months tfoot th { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; padding: 0 0 4px; border: 0; font-size: 15px; font-weight: 500; }
+  .db-months th .db-soft { font-weight: 400; }
+  .db-months tbody th::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 3px 0 auto; border-top: 1.5px solid var(--soft); border-right: 1.5px solid var(--soft); transform: rotate(45deg); }
+  .db-months td { display: flex; justify-content: space-between; gap: 8px; padding: 0; border: 0; font-size: 14px; }
+  .db-months td::before { content: attr(data-label); color: var(--muted); font-weight: 400; }
+  .db-months tfoot tr { border-color: #C4C6CB; }
+  .db-months tfoot td { border: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-seg button, .db-months tbody tr { transition: none; }
+}
