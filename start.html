@@ -390,6 +390,10 @@ form .btn { align-self: flex-start; padding: 0 28px; }
 .choice-text { display: flex; flex-direction: column; gap: 2px; }
 .choice-title { font-size: 16px; font-weight: 500; }
 .choice-note { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.consent-item { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--body); cursor: pointer; }
+.consent-item input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); }
+.consent-note { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.consent-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .brief-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding-top: 8px; }
 .brief .thanks { border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 3vw, 36px); }
 .done { min-height: calc(100vh - 240px); display: flex; align-items: center; }
@@ -771,6 +775,13 @@ form .btn { align-self: flex-start; padding: 0 28px; }
               <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
               <label class="field">How did you hear about us?<select name="source" required><option value="">Choose one</option><option>A call from Vyra</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Google</option><option>A friend or referral</option><option>Other</option></select></label>
             </div>
+            <!-- Texting consent for the A2P registration. Both boxes have to stay optional and unchecked. -->
+            <fieldset class="group consent">
+              <legend>Text messages (optional)</legend>
+              <label class="consent-item"><input type="checkbox" name="texts_about_calls" value="Yes"><span>I agree to receive text messages from BORDENCORP LLC (Vyra) about my inquiry and my calls, such as answers, appointment confirmations and reminders, at the phone number I entered. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.</span></label>
+              <label class="consent-item"><input type="checkbox" name="marketing_texts" value="Yes"><span>I agree to receive marketing and promotional text messages from BORDENCORP LLC (Vyra), such as offers and news about our services, at the phone number I entered. Some may be sent automatically. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.</span></label>
+              <p class="consent-note">You can book a call without checking either box. See our <a href="https://vyracreate.com/privacy.html">Privacy Policy</a> and <a href="https://vyracreate.com/terms.html">Terms &amp; Conditions</a>.</p>
+            </fieldset>
           </div>
 
           <div class="brief-submit">

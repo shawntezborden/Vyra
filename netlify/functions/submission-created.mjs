@@ -47,7 +47,8 @@ export default async (req) => {
     email: text(d.email), phone: usPhone(d.phone),
     companyName: text(d.business), website: text(d.link),
     source: form.source,
-    tags: [...form.tags, ...(trade ? [trade.toLowerCase()] : [])],
+    tags: [...form.tags, ...(trade ? [trade.toLowerCase()] : []),
+      ...(text(d.texts_about_calls) ? ['ok to text about calls'] : []), ...(text(d.marketing_texts) ? ['ok to text offers'] : [])],
   };
   for (const k of Object.keys(contact)) if (contact[k] === '') delete contact[k];
 
@@ -63,6 +64,7 @@ export default async (req) => {
     ['Who quotes installs', d.who_sells], ['Options per quote', d.quote_options], ['Offers financing', d.financing],
     ["When a quote doesn't close", d.follow_up], ['Unsold install quotes, last 90 days', d.unsold_quotes],
     ['Close rate', d.close_rate], ['Anything else', d.notes], ['Heard about us', d.source],
+    ['Agreed to texts about their call', d.texts_about_calls], ['Agreed to marketing texts', d.marketing_texts],
   ].filter(([, v]) => text(v));
   const body = [form.title, '', ...rows.map(([k, v]) => `${k}: ${text(v)}`)].join('\n');
 
