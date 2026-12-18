@@ -1,4 +1,5 @@
-// Sends every book-a-call form (start.html) into GoHighLevel: it creates or updates the contact, then adds
+// Sends both call forms into GoHighLevel: the book-a-call form (start.html) and the free-month form on the
+// landing page (book/apply.html). It creates or updates the contact, then adds
 // all of their answers to that contact as a note. When they book on the calendar with the same email or
 // phone, GoHighLevel puts the appointment on that same contact, so the note is there when you open it.
 //
@@ -20,6 +21,11 @@ const usPhone = (raw) => {
   if (d.length === 11 && d[0] === '1') return '+' + d;
   return text(raw);
 };
+// The forms that go to GoHighLevel, and how each one's contacts are labeled there.
+const FORMS = {
+  'ads-intake': { source: 'vyracreate.com book-a-call form', title: 'Book-a-call form on vyracreate.com', tags: ['website lead'] },
+  'landing-page': { source: 'vyracreate.com free-month landing page', title: 'Free-month form on vyracreate.com/book', tags: ['website lead', 'free month'] },
+};
 const done = (msg) => new Response(msg || 'ok');
 
 export default async (req) => {
@@ -29,7 +35,8 @@ export default async (req) => {
 
   let payload;
   try { ({ payload } = await req.json()); } catch { return done('bad-payload'); }
-  if (!payload || payload.form_name !== 'ads-intake') return done('other-form');
+  const form = payload && Object.hasOwn(FORMS, payload.form_name) ? FORMS[payload.form_name] : null;
+  if (!form) return done('other-form');
   const d = payload.data || {};
 
   const name = text(d.name);
@@ -39,8 +46,8 @@ export default async (req) => {
     locationId, name, firstName, lastName: rest.join(' '),
     email: text(d.email), phone: usPhone(d.phone),
     companyName: text(d.business), website: text(d.link),
-    source: 'vyracreate.com book-a-call form',
-    tags: ['website lead', ...(trade ? [trade.toLowerCase()] : [])],
+    source: form.source,
+    tags: [...form.tags, ...(trade ? [trade.toLowerCase()] : [])],
   };
   for (const k of Object.keys(contact)) if (contact[k] === '') delete contact[k];
 
@@ -51,12 +58,13 @@ export default async (req) => {
   if (!up.ok || !id) { console.log('GoHighLevel: contact failed', up.status, upBody.traceId || ''); return done('contact-failed'); }
 
   const rows = [
-    ['Company', d.business], ['Website', d.link], ['Trade', d.trade], ['Works in', d.service_area],
-    ['Yearly revenue', d.revenue], ['Average job size', d.job_size],
-    ['Jobs come from', d['lead_sources[]'] ?? d.lead_sources], ['Ad spend per month', d.ad_spend],
-    ['Biggest problem', d.problem], ['Anything else', d.notes], ['Heard about us', d.source],
+    ['Offer', d.offer], ['Company', d.business], ['Website', d.link], ['Trade', d.trade], ['Type of work', d.work_type],
+    ['Works in', d.service_area], ['Yearly revenue', d.revenue], ['Average install ticket', d.job_size],
+    ['Who quotes installs', d.who_sells], ['Options per quote', d.quote_options], ['Offers financing', d.financing],
+    ["When a quote doesn't close", d.follow_up], ['Unsold install quotes, last 90 days', d.unsold_quotes],
+    ['Close rate', d.close_rate], ['Anything else', d.notes], ['Heard about us', d.source],
   ].filter(([, v]) => text(v));
-  const body = ['Book-a-call form on vyracreate.com', '', ...rows.map(([k, v]) => `${k}: ${text(v)}`)].join('\n');
+  const body = [form.title, '', ...rows.map(([k, v]) => `${k}: ${text(v)}`)].join('\n');
 
   const note = await fetch(`${API}/contacts/${encodeURIComponent(id)}/notes`, { method: 'POST', headers: headers(token), body: JSON.stringify({ body }) });
   if (!note.ok) { const nb = await note.json().catch(() => ({})); console.log('GoHighLevel: note failed', note.status, nb.traceId || ''); return done('note-failed'); }

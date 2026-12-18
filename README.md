@@ -95,9 +95,10 @@ Use Netlify, because the forms and the payment functions run there.
 - **Colors and fonts:** the variables at the top of `styles.css`.
 - **The dashboard section** shows sample data and is labeled that way on the page.
 
-## Book-a-call form to GoHighLevel
+## Call forms to GoHighLevel
 
-`netlify/functions/submission-created.mjs` runs after every book-a-call form (start.html). It creates or updates
+`netlify/functions/submission-created.mjs` runs after both call forms: book-a-call (start.html) and the free-month
+form on the landing page (book/apply.html, tagged `free month`). It creates or updates
 the contact in GoHighLevel and adds all of the form answers to it as a note. It needs two environment variables
 in Netlify (Site configuration > Environment variables), then a new deploy:
 
