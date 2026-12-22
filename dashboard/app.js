@@ -97,6 +97,10 @@
   async function openDashboard(session) {
     show('db-loading');
     $('db-account').hidden = false;
+    // Vyra staff, and anyone with a plan canvas, get a button over to their canvases
+    Promise.all([sb.rpc('plan_is_staff'), sb.from('plan_boards').select('id').limit(1)])
+      .then(([staff, canvases]) => { if (staff.data === true || (canvases.data && canvases.data.length)) $('db-canvases').hidden = false; })
+      .catch(() => { /* the dashboard works without it */ });
     const { data: clients, error } = await sb.from('clients').select('id, name, trade, start_date, retainer').order('name');
     if (error) throw error;
     if (!clients.length) {
