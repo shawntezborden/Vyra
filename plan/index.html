@@ -156,8 +156,17 @@ button { font: inherit; color: inherit; }
 #placehint { position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; pointer-events: none; white-space: nowrap; }
 #vp.placing, #vp.placing .item { cursor: crosshair; }
 .li.arm, .adds button.arm { box-shadow: 0 0 0 2px var(--ink); }
-.lib .cat { margin: 18px 4px 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
-.lib .cat + h3 { margin-top: 6px; }
+.lib .sec { margin-top: 10px; border-top: 1px solid var(--line); }
+.lib summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
+.lib summary::-webkit-details-marker { display: none; }
+.lib summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.lib details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.lib .sec > summary { padding: 13px 6px 9px 4px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.lib .sec > summary:hover { color: #000; }
+.lib .sub { margin: 2px 0 4px; }
+.lib .sub > summary { padding: 9px 6px 7px 4px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lib .sub > summary span { letter-spacing: 0; color: var(--soft); }
+.lib details > div:first-of-type { padding-bottom: 2px; }
 
 /* floating UI */
 .ui { position: fixed; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -26px rgba(17,17,19,.4); }
@@ -263,19 +272,22 @@ button { font: inherit; color: inherit; }
     <button type="button" class="a-ink" data-addnote="ink" title="Dark sticky">Sticky</button>
     <button type="button" class="a-text" data-addtext="1" title="Text">T</button>
   </div>
-  <div class="cat">For HVAC owners</div>
-  <h3>Elements</h3>
-  <div id="lib-owner"></div>
-  <div id="lib-client">
-    <h3>Problems</h3>
-    <div id="lib-problems"></div>
-    <h3>Bonuses</h3>
-    <div id="lib-bonuses"></div>
-  </div>
-  <div class="cat">For your sales team</div>
-  <div id="lib-team"></div>
-  <div class="cat">Any board</div>
-  <div id="lib-any"></div>
+  <details class="sec" id="sec-owner" open>
+    <summary>For HVAC owners</summary>
+    <div id="lib-owner"></div>
+    <div id="lib-client">
+      <details class="sub" id="sec-problems"><summary>Problems <span>6</span></summary><div id="lib-problems"></div></details>
+      <details class="sub" id="sec-bonuses"><summary>Bonuses <span>4</span></summary><div id="lib-bonuses"></div></details>
+    </div>
+  </details>
+  <details class="sec" id="sec-team">
+    <summary>For your sales team</summary>
+    <div id="lib-team"></div>
+  </details>
+  <details class="sec" id="sec-any">
+    <summary>Any board</summary>
+    <div id="lib-any"></div>
+  </details>
 </div>
 
 <div class="ui acts">
@@ -972,6 +984,10 @@ button { font: inherit; color: inherit; }
     else if (t) spec = textSpec();
     startPlacing(spec, btn, e);
   });
+  // remember which library sections are open
+  const LIBKEY = 'vyra-lib-open';
+  try { const open = JSON.parse(localStorage.getItem(LIBKEY) || 'null'); if (Array.isArray(open)) for (const d of document.querySelectorAll('#lib details')) d.open = open.includes(d.id); } catch (e) {}
+  for (const d of document.querySelectorAll('#lib details')) d.addEventListener('toggle', () => { try { localStorage.setItem(LIBKEY, JSON.stringify([...document.querySelectorAll('#lib details[open]')].map((x) => x.id))); } catch (e) {} });
   const setLib = (open) => { $('lib').hidden = !open; $('libbtn').setAttribute('aria-pressed', String(open)); };
   $('libbtn').addEventListener('click', () => setLib($('lib').hidden));
   if (innerWidth <= 760) setLib(false);
