@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; }
 .fx { outline: none; cursor: text; user-select: text; -webkit-user-select: text; min-height: 1.2em; }
 .calc .fx { flex: 1; min-width: 28px; border-bottom: 1px dashed #C9CBD0; }
 .calc .fx:focus { border-bottom-color: var(--ink); }
-.fx:empty::before { content: attr(data-ph); color: #BDBDC3; }
+.fx:empty::before { content: attr(data-ph); color: #D2D2D7; }
 .calc .out { margin-top: 14px; }
 .bar-row { display: grid; grid-template-columns: 66px 56px minmax(0, 1fr) 62px; align-items: center; gap: 8px; padding: 4px 0; font-size: 13.5px; }
 .bar-row .bc { font-family: var(--mono); text-align: right; }
@@ -269,6 +269,7 @@ button { font: inherit; color: inherit; }
   <span id="selcount">2 selected</span>
   <button type="button" id="selgroup" title="Stick together (⌘G)"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="10" height="10" rx="2"/></svg>Stick together</button>
   <button type="button" id="selungroup" hidden title="Unstick (⇧⌘G)"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="8" height="8" rx="2"/><rect x="12.5" y="12.5" width="8" height="8" rx="2"/></svg>Unstick</button>
+  <button type="button" id="selline" title="Stack them in one neat column"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="5" rx="1.5"/><rect x="5" y="10" width="14" height="5" rx="1.5"/><rect x="5" y="16.5" width="14" height="4" rx="1.5"/></svg>Line up</button>
   <button type="button" id="seldup" title="Duplicate (⌘D)"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></svg>Duplicate</button>
   <button type="button" id="seldel" class="danger" title="Delete"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>Delete</button>
 </div>
@@ -570,6 +571,8 @@ button { font: inherit; color: inherit; }
         steps.forEach((s, i) => { if (i) { const lost = steps[i - 1][1] - s[1]; if (lost > worstLost) { worstLost = lost; worst = i; } } });
         h = steps.map((s, i) => `<div class="bar-row${i === worst && i ? ' worst' : ''}"><span>${s[0]}</span><span class="bc">${cnt(s[1])}</span><span><div class="bar" style="width:${Math.max(1, Math.min(100, s[1] / L * 100))}%"></div></span><span class="bl">${i ? '−' + cnt(steps[i - 1][1] - s[1]) : ''}</span></div>`).join('');
         if (worst) h += `<div class="note">Biggest drop-off: <b>${steps[worst - 1][0]} → ${steps[worst][0]}</b>, ${cnt(worstLost)} a month.</div>`;
+        if (steps.length < 5) h += `<div class="note">Type <b>${['Booked', 'Ran', 'Quoted', 'Closed'][steps.length - 1]}</b> to keep going.</div>`;
+        else if (!(g('ticket') > 0)) h += '<div class="note">Type the <b>average ticket</b> to see the revenue.</div>';
         const t = g('ticket');
         if (steps.length === 5 && t > 0) { const sold = steps[4][1]; h += `<div class="res"><div><small>Jobs sold a month</small><b>${cnt(sold)}</b></div><div><small>Revenue a month</small><b>${big(sold * t)}</b></div><div><small>Revenue a year</small><b>${big(sold * t * 12)}</b></div></div>`; }
       }
@@ -671,6 +674,28 @@ button { font: inherit; color: inherit; }
     if (by < 70) by = T + H + 12;
     const minX = libOpen() ? 356 : 80; bx = Math.max(minX, Math.min(innerWidth - bw - 12, bx)); by = Math.max(70, Math.min(innerHeight - bh - 64, by));
     Object.assign(bar.style, { left: bx + 'px', top: by + 'px' });
+  }
+  function pushFrom(id, oldH, newH) {
+    const d = newH - oldH, it = getItem(id), el = els.get(id); if (!d || !it || !el) return false;
+    const x0 = it.x, x1 = it.x + el.offsetWidth, oldBottom = it.y + oldH; let moved = false;
+    for (const o of state.items) {
+      if (o.id === id || o.type === 'title') continue;
+      const oe = els.get(o.id); if (!oe) continue;
+      if (o.x + oe.offsetWidth <= x0 || o.x >= x1 || o.y < oldBottom - 4) continue;
+      o.y = Math.round(o.y + d); oe.style.top = o.y + 'px'; moved = true;
+    }
+    return moved;
+  }
+  function heights() { const m = new Map(); for (const [id, el] of els) m.set(id, el.offsetHeight); return m; }
+  function reflow(before) {
+    const changed = state.items.filter((i) => before.has(i.id) && els.has(i.id) && els.get(i.id).offsetHeight !== before.get(i.id)).sort((a, b) => a.y - b.y);
+    for (const it of changed) pushFrom(it.id, before.get(it.id), els.get(it.id).offsetHeight);
+  }
+  function lineUpSel() {
+    const its = [...selItems].map(getItem).filter(Boolean).sort((a, b) => a.y - b.y || a.x - b.x); if (its.length < 2) return;
+    const x = Math.min(...its.map((i) => i.x)); let y = its[0].y;
+    for (const it of its) { const el = els.get(it.id); it.x = x; it.y = Math.round(y); if (el) { el.style.left = it.x + 'px'; el.style.top = it.y + 'px'; } y += (el ? el.offsetHeight : 100) + 22; }
+    commit(); renderLinks(); placeSelUI();
   }
   function groupSel() { if (selItems.size < 2) return; const g = 'g' + nid(); for (const id of selItems) { const it = getItem(id); if (it) it.g = g; } commit(); paintSel(); }
   function ungroupSel() { for (const id of selItems) { const it = getItem(id); if (it) delete it.g; } commit(); paintSel(); }
@@ -788,7 +813,8 @@ button { font: inherit; color: inherit; }
     const el = els.get(id); const tx = el && el.querySelector('.txt'); if (!tx) return;
     tx.contentEditable = 'true'; tx.focus();
     try { const r = document.createRange(); r.selectNodeContents(tx); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
-    tx.addEventListener('input', () => renderLinks());
+    let lastH = el.offsetHeight;
+    tx.addEventListener('input', () => { const it = getItem(id), h = el.offsetHeight; if (it && it.type === 'box' && h !== lastH) pushFrom(id, lastH, h); lastH = h; renderLinks(); });
     tx.addEventListener('blur', () => {
       tx.contentEditable = 'false';
       const it = getItem(id); if (!it) return;
@@ -928,7 +954,7 @@ button { font: inherit; color: inherit; }
     const f = e.target.closest('[data-k]'); if (!f) return;
     const el = f.closest('.item'), it = el && getItem(el.dataset.id); if (!it) return;
     if (!it.vals || Array.isArray(it.vals)) it.vals = {};
-    it.vals[f.dataset.k] = f.textContent.trim(); compute(it, el); renderLinks(); save();
+    const oldH = el.offsetHeight; it.vals[f.dataset.k] = f.textContent.trim(); compute(it, el); pushFrom(it.id, oldH, el.offsetHeight); renderLinks(); placeSelUI(); save();
   });
   world.addEventListener('focusout', (e) => { if (e.target.closest('[data-k]')) commit(); });
 
@@ -957,7 +983,7 @@ button { font: inherit; color: inherit; }
     if (k === 'client') info.problems = [...$('m-extra').querySelectorAll('[data-pk][aria-pressed="true"]')].map((b) => b.dataset.pk);
     closeForm();
     if (mode === 'new') createBoard(k, info);
-    else { if (k === 'hire') applyHire(info); else applyClient(info); render(); commit(); updateChrome(); }
+    else { const before = heights(); if (k === 'hire') applyHire(info); else applyClient(info); render(); reflow(before); renderLinks(); commit(); updateChrome(); }
   });
   $('infobtn').addEventListener('click', () => openForm(kind === 'hire' ? 'hire' : 'client', 'edit'));
 
@@ -1016,7 +1042,7 @@ button { font: inherit; color: inherit; }
   $('zfit').addEventListener('click', () => fit(true));
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('selgroup').addEventListener('click', groupSel); $('selungroup').addEventListener('click', ungroupSel);
-  $('seldup').addEventListener('click', duplicateSel); $('seldel').addEventListener('click', removeSelected);
+  $('seldup').addEventListener('click', duplicateSel); $('selline').addEventListener('click', lineUpSel); $('seldel').addEventListener('click', removeSelected);
   const hint = $('hint'); let hintGone = false;
   function hideHint() { if (hintGone) return; hintGone = true; hint.classList.add('gone'); }
   setTimeout(hideHint, 9000);
