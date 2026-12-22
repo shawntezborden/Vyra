@@ -150,6 +150,22 @@ button { font: inherit; color: inherit; }
 .tl div:last-child { background: #17171B; color: #fff; border-color: #17171B; }
 .tl div:last-child small { color: #A9ACB2; }
 
+/* income goal ladder + tracking */
+.sub-h { margin-top: 16px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.lad { margin-top: 2px; }
+.lad .ls { display: flex; align-items: baseline; gap: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.lad .ls b { min-width: 96px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.lad .ls span { font-size: 13.5px; color: var(--body); }
+.lad .la { position: relative; padding: 5px 0 5px 26px; font-family: var(--mono); font-size: 11px; color: var(--soft); }
+.lad .la::before { content: "↓"; position: absolute; left: 10px; top: 4px; color: var(--muted); font-family: "Geist", sans-serif; }
+.trk { margin-top: 10px; }
+.trk .tr { display: grid; grid-template-columns: 62px minmax(0, 1fr) 132px; gap: 8px; align-items: center; padding: 5px 0; font-size: 13px; }
+.trk .bar2 { height: 10px; border-radius: 999px; background: var(--gray); overflow: hidden; }
+.trk .bar2 i { display: block; height: 100%; border-radius: 999px; background: var(--chrome); border: 1px solid #C9CBD0; box-sizing: border-box; }
+.trk .tr.behind .bar2 i { background: var(--ink); border-color: var(--ink); }
+.trk .st { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.trk .tr.behind .st { color: var(--ink); font-weight: 600; }
+
 /* "why it works" drawer on fix systems */
 .bonus, .core { padding-bottom: 24px; }
 .drawer { overflow: hidden; }
@@ -406,13 +422,14 @@ button { font: inherit; color: inherit; }
   };
   const COL = { goal: -1080, found: -540, audit: 0, install: 540, manage: 1080, worth: 1620 };
   const EDITABLE = new Set(['sticky', 'text', 'title', 'label', 'box']);
-  const CALC = new Set(['audit', 'gain', 'gap', 'earn']);
+  const CALC = new Set(['audit', 'gain', 'gap', 'earn', 'goal']);
   // Library elements: [name, what it is, section]
   const ELEMENTS = {
     audit: ['Sales audit', 'Leads to jobs sold, with every drop-off', 'owner'],
     gain: ['Close rate gain', 'What a higher close rate is worth', 'owner'],
     gap: ['Gap to $1M', 'What it takes to get there', 'owner'],
     timeline: ['Timeline', 'Day 1 to month 6', 'owner'],
+    goal: ['Income goal', 'Set their goal, get dials a day, track it', 'team'],
     earn: ['Caller earnings', 'What a cold caller could make', 'team'],
     jobsteps: ['The job', 'Dial, earn 30 seconds, book, log', 'team'],
     path: ['Where it leads', 'Setter, then closer, then sales manager', 'team'],
@@ -423,7 +440,7 @@ button { font: inherit; color: inherit; }
     jobsteps: 'The job\n1. Dial shops from our list with the dialer inside GoHighLevel.\n2. Open with the script and earn 30 seconds.\n3. Book interested owners for a free sales audit.\n4. Log every call in GoHighLevel so follow-ups happen on time.',
     path: 'Where it leads\nSetter, then closer, then sales manager. The best callers move up as Vyra grows.',
   };
-  const EST_H = { audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
+  const EST_H = { goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
   const STORE = 'vyra-boards-v1';
   // Sales audit: "count" = he gives how many a month; "pct" = he gives the rate at each step.
   const AUDIT_DEFS = {
@@ -663,6 +680,12 @@ button { font: inherit; color: inherit; }
       case 'audit': return `<div class="row"><span class="cn">Sales audit</span><span class="tag">Satellite View</span></div>` + ins(it, AUDIT_DEFS.count) + out;
       case 'gain': return `<div class="row"><span class="cn">Close rate gain</span><span class="tag">The Install</span></div>` + ins(it, [['quotes', 'Quotes a month', '60', ''], ['ticket', 'Average ticket', '9,000', '$'], ['now', 'Close rate now', '40', '%'], ['goal', 'Close rate goal', '52', '%']], 'c2') + out;
       case 'gap': return `<div class="row"><span class="cn">Gap to $1M</span><span class="tag">The goal</span></div>` + ins(it, [['rev', 'Revenue a year now', '800,000', '$'], ['ticket', 'Average install', '9,000', '$']], 'c2') + out;
+      case 'goal': return `<div class="row"><span class="cn">Income goal</span><span class="tag">Sales team</span></div>`
+        + ins(it, [['goal', 'Goal a month', '10,000', '$'], ['comm', 'Commission per deal', '2,000', '$'], ['days', 'Work days a month', '20', ''], ['close', 'Close rate', '20', '%'], ['book', 'Dials that book', '1', '%']])
+        + '<div class="out" data-out></div>'
+        + '<div class="sub-h">Track this month</div>'
+        + ins(it, [['sd', 'Days worked so far', '8', ''], ['sdi', 'Dials so far', '1,000', ''], ['sb', 'Booked so far', '10', ''], ['sc', 'Deals so far', '2', '']], 'c2')
+        + '<div class="trk" data-trk></div>';
       case 'earn': return `<div class="row"><span class="cn">What you could make</span><span class="tag">Example</span></div>` + ins(it, [['dials', 'Dials a day', '200', ''], ['days', 'Days a month', '20', ''], ['book', 'Booked, of dials', '1', '%'], ['close', 'Closed, of booked', '5', '%'], ['deal', 'Deal size', '20,000', '$'], ['comm', 'Commission', '10', '%'], ['per', 'Per booked call', '0', '$']]) + out;
       case 'stat': { const v = it.vals || {}; return `<span class="fx sn" contenteditable="true" spellcheck="false" data-k="n" data-ph="$200K">${esc(v.n)}</span><span class="fx sl" contenteditable="true" spellcheck="false" data-k="l" data-ph="Added a year">${esc(v.l)}</span>`; }
       case 'timeline': {
@@ -740,6 +763,51 @@ button { font: inherit; color: inherit; }
       if (!(R > 0)) h = '<div class="note">Type his revenue to see the gap.</div>';
       else if (R >= 1e6) h = '<div class="note">He\'s already at $1M a year or more.</div>';
       else { const gap = 1e6 - R; h = `<div class="res"><div><small>Gap to $1M</small><b>${big(gap)}</b></div><div><small>Extra a month</small><b>${big(gap / 12)}</b></div><div><small>Extra jobs a month</small><b>${t > 0 ? nf(gap / 12 / t) : '—'}</b></div></div>`; if (!(t > 0)) h += '<div class="note">Type the average install to see the jobs.</div>'; }
+    } else if (it.type === 'goal') {
+      // Work backwards from the income goal. Round up at every step so the plan always reaches the goal.
+      const up = (x) => Math.ceil(x - 1e-9);
+      const G = g('goal'), C = g('comm'), days = g('days'), cl = g('close'), bk = g('book');
+      const lad = [], arrows = [];
+      let deals = NaN, booked = NaN, dials = NaN, perDay = NaN, missing = '';
+      if (!(G > 0)) missing = 'the goal a month';
+      else if (!(C > 0)) missing = 'the commission per deal';
+      if (!missing && (cl > 100 || bk > 100)) h = '<div class="note warn">A rate can\'t be more than 100%.</div>';
+      else if (missing) h = `<div class="note">Type ${missing} to start.</div>`;
+      else {
+        deals = up(G / C);
+        lad.push([money(G), 'goal a month'], [nf(deals), deals === 1 ? 'deal a month' : 'deals a month']); arrows.push(`÷ ${money(C)} a deal`);
+        if (cl > 0) { booked = up(deals / (cl / 100)); lad.push([nf(booked), 'booked calls a month']); arrows.push(`÷ ${f1(cl)}% of booked calls close`); }
+        if (cl > 0 && bk > 0) { dials = up(booked / (bk / 100)); lad.push([nf(dials), 'dials a month']); arrows.push(`÷ ${f1(bk)}% of dials book a call`); }
+        h = '<div class="lad">' + lad.map((r, i) => (i ? `<div class="la">${arrows[i - 1]}</div>` : '') + `<div class="ls"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('') + '</div>';
+        if (dials > 0 && days > 0) {
+          perDay = up(dials / days);
+          h += `<div class="yr"><small>Dials a day</small><b>${nf(perDay)}</b></div>`;
+          h += `<div class="note">Each day: ${nf(perDay)} dials and about ${nf(booked / days)} ${rd(booked / days) === 1 ? 'booked call' : 'booked calls'}. ${deals * C > G ? `At that pace they make ${money(deals * C)} a month (${nf(deals)} deals).` : `At that pace they hit ${money(G)} a month.`}</div>`;
+        } else if (!(cl > 0)) h += '<div class="note">Type how many booked calls close to keep going.</div>';
+        else if (!(bk > 0)) h += '<div class="note">Type how many dials book a call to keep going.</div>';
+        else h += '<div class="note">Type the work days a month to get dials a day.</div>';
+      }
+      // Tracking: what they've done so far against where they should be by now.
+      const trk = el.querySelector('[data-trk]');
+      if (trk) {
+        const sd = g('sd'), rows = [['Dials', g('sdi'), dials], ['Booked', g('sb'), booked], ['Deals', g('sc'), deals]];
+        let t = '';
+        for (const [name, done, target] of rows) {
+          if (!(done >= 0) || !(target > 0)) continue;
+          const pct = Math.min(100, done / target * 100);
+          let st = `${nf(done)} of ${nf(target)}`, behind = false;
+          if (sd >= 0 && days > 0) {
+            const due = target * Math.min(sd, days) / days, diff = done - due;
+            if (Math.abs(diff) < 0.5) st += ' · on pace';
+            else if (diff > 0) st += ` · ahead ${nf(diff)}`;
+            else { st += ` · behind ${nf(-diff)}`; behind = true; }
+          }
+          t += `<div class="tr${behind ? ' behind' : ''}"><span>${name}</span><span class="bar2"><i style="width:${Math.max(2, pct)}%"></i></span><span class="st">${st}</span></div>`;
+        }
+        const sc = g('sc');
+        if (sc >= 0 && C > 0) t += `<div class="note">Earned so far: <b>${money(sc * C)}</b>${G > 0 ? ` of ${money(G)}` : ''}.</div>`;
+        trk.innerHTML = t;
+      }
     } else if (it.type === 'earn') {
       const D = g('dials'), days = g('days'), bk = g('book'), cl = g('close'), deal = g('deal'), cm = g('comm'), per = g('per');
       if (!(D > 0 && days > 0 && bk >= 0)) h = '<div class="note">Type the numbers to see what the role pays.</div>';
@@ -976,7 +1044,7 @@ button { font: inherit; color: inherit; }
   }
   document.addEventListener('pointermove', (e) => { if (!placing) return; const gh = $('ghost'); gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px'; });
   function elementSpec(k) {
-    const w = k === 'timeline' ? 800 : k === 'stat' ? 320 : (k === 'box' || k === 'jobsteps' || k === 'path') ? 380 : 470;
+    const w = k === 'timeline' ? 800 : k === 'stat' ? 320 : (k === 'box' || k === 'jobsteps' || k === 'path') ? 380 : 470; // goal, audit, gain, gap, earn are 470 wide
     if (PRESET_TEXT[k]) return { key: k, type: 'box', w, label: ELEMENTS[k][0], build: (x, y) => ({ id: nid(), type: 'box', x, y, w, text: PRESET_TEXT[k] }) };
     return { key: k, type: k, w, label: ELEMENTS[k][0], edit: k === 'box', build: (x, y) => ({ id: nid(), type: k, x, y, w, vals: k === 'audit' ? { mode: 'count' } : {}, text: '' }) };
   }
