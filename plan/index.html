@@ -681,7 +681,7 @@ button { font: inherit; color: inherit; }
       case 'gain': return `<div class="row"><span class="cn">Close rate gain</span><span class="tag">The Install</span></div>` + ins(it, [['quotes', 'Quotes a month', '60', ''], ['ticket', 'Average ticket', '9,000', '$'], ['now', 'Close rate now', '40', '%'], ['goal', 'Close rate goal', '52', '%']], 'c2') + out;
       case 'gap': return `<div class="row"><span class="cn">Gap to $1M</span><span class="tag">The goal</span></div>` + ins(it, [['rev', 'Revenue a year now', '800,000', '$'], ['ticket', 'Average install', '9,000', '$']], 'c2') + out;
       case 'goal': return `<div class="row"><span class="cn">Income goal</span><span class="tag">Sales team</span></div>`
-        + ins(it, [['goal', 'Goal a month', '10,000', '$'], ['comm', 'Commission per deal', '2,000', '$'], ['days', 'Work days a month', '20', ''], ['close', 'Close rate', '20', '%'], ['book', 'Dials that book', '1', '%']])
+        + ins(it, [['goal', 'Goal a month', '15,000', '$'], ['deal', 'Deal size', '20,000', '$'], ['comm', 'Commission', '10', '%'], ['days', 'Work days a month', '20', ''], ['close', 'Close rate', '20', '%'], ['book', 'Dials that book', '1', '%']])
         + '<div class="out" data-out></div>'
         + '<div class="sub-h">Track this month</div>'
         + ins(it, [['sd', 'Days worked so far', '8', ''], ['sdi', 'Dials so far', '1,000', ''], ['sb', 'Booked so far', '10', ''], ['sc', 'Deals so far', '2', '']], 'c2')
@@ -766,16 +766,19 @@ button { font: inherit; color: inherit; }
     } else if (it.type === 'goal') {
       // Work backwards from the income goal. Round up at every step so the plan always reaches the goal.
       const up = (x) => Math.ceil(x - 1e-9);
-      const G = g('goal'), C = g('comm'), days = g('days'), cl = g('close'), bk = g('book');
+      // Commission is a percent of the deal, so what they make per deal = deal size × commission %.
+      const G = g('goal'), deal = g('deal'), pct = g('comm'), days = g('days'), cl = g('close'), bk = g('book');
+      const C = deal > 0 && pct > 0 ? deal * pct / 100 : NaN;
       const lad = [], arrows = [];
       let deals = NaN, booked = NaN, dials = NaN, perDay = NaN, missing = '';
       if (!(G > 0)) missing = 'the goal a month';
-      else if (!(C > 0)) missing = 'the commission per deal';
-      if (!missing && (cl > 100 || bk > 100)) h = '<div class="note warn">A rate can\'t be more than 100%.</div>';
+      else if (!(deal > 0)) missing = 'the deal size';
+      else if (!(pct > 0)) missing = 'their commission %';
+      if (!missing && (pct > 100 || cl > 100 || bk > 100)) h = '<div class="note warn">A percent can\'t be more than 100%. Commission is a percent of the deal.</div>';
       else if (missing) h = `<div class="note">Type ${missing} to start.</div>`;
       else {
         deals = up(G / C);
-        lad.push([money(G), 'goal a month'], [nf(deals), deals === 1 ? 'deal a month' : 'deals a month']); arrows.push(`÷ ${money(C)} a deal`);
+        lad.push([money(G), 'goal a month'], [nf(deals), deals === 1 ? 'deal a month' : 'deals a month']); arrows.push(`÷ ${money(C)} a deal (${f1(pct)}% of ${money(deal)})`);
         if (cl > 0) { booked = up(deals / (cl / 100)); lad.push([nf(booked), 'booked calls a month']); arrows.push(`÷ ${f1(cl)}% of booked calls close`); }
         if (cl > 0 && bk > 0) { dials = up(booked / (bk / 100)); lad.push([nf(dials), 'dials a month']); arrows.push(`÷ ${f1(bk)}% of dials book a call`); }
         h = '<div class="lad">' + lad.map((r, i) => (i ? `<div class="la">${arrows[i - 1]}</div>` : '') + `<div class="ls"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('') + '</div>';
