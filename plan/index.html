@@ -81,6 +81,38 @@ button { font: inherit; color: inherit; }
 .title .txt { font-size: 78px; font-weight: 400; letter-spacing: -0.045em; line-height: 1.02; max-width: none; }
 .label .txt { font-family: var(--mono); font-size: 13px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
+/* calculator elements */
+.calc .ins { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.calc .ins.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.calc .in { padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: 12px; background: #FBFBFC; }
+.calc .in label { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.2; }
+.calc .iv { display: flex; align-items: baseline; gap: 2px; margin-top: 4px; font-family: var(--mono); font-size: 17px; }
+.calc .iv i { font-style: normal; color: var(--soft); font-size: 13px; }
+.fx { outline: none; cursor: text; user-select: text; -webkit-user-select: text; min-height: 1.2em; }
+.calc .fx { flex: 1; min-width: 28px; border-bottom: 1px dashed #C9CBD0; }
+.calc .fx:focus { border-bottom-color: var(--ink); }
+.fx:empty::before { content: attr(data-ph); color: #BDBDC3; }
+.calc .out { margin-top: 14px; }
+.bar-row { display: grid; grid-template-columns: 66px 56px minmax(0, 1fr) 62px; align-items: center; gap: 8px; padding: 4px 0; font-size: 13.5px; }
+.bar-row .bc { font-family: var(--mono); text-align: right; }
+.bar { height: 14px; border-radius: 4px; background: var(--chrome); border: 1px solid #C9CBD0; min-width: 3px; }
+.bar-row .bl { font-family: var(--mono); font-size: 12px; color: var(--soft); text-align: right; }
+.bar-row.worst .bl { color: var(--ink); font-weight: 600; }
+.bar-row.worst .bar { background: var(--ink); border-color: var(--ink); }
+.note { margin-top: 10px; font-size: 13.5px; color: var(--body); }
+.res { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.res div { padding: 10px 12px; border-radius: 12px; background: #17171B; color: #fff; }
+.res small { display: block; font-size: 11px; color: #A9ACB2; line-height: 1.25; }
+.res b { display: block; margin-top: 3px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.stat .sn { display: block; font-size: 66px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+.stat .sl { display: block; margin-top: 10px; font-size: 17px; color: var(--body); }
+.tl { margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tl div { padding: 12px 13px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.tl small { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tl b { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.3; }
+.tl div:last-child { background: #17171B; color: #fff; border-color: #17171B; }
+.tl div:last-child small { color: #A9ACB2; }
+
 /* floating UI */
 .ui { position: fixed; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -26px rgba(17,17,19,.4); }
 .pill { top: 14px; left: 14px; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px; }
@@ -149,6 +181,8 @@ button { font: inherit; color: inherit; }
     <button type="button" class="a-ink" data-addnote="ink" title="Dark sticky">Sticky</button>
     <button type="button" class="a-text" data-addtext="1" title="Text">T</button>
   </div>
+  <h3>Elements</h3>
+  <div id="lib-elements"></div>
   <h3>Problems</h3>
   <div id="lib-problems"></div>
   <h3>Bonuses</h3>
@@ -206,7 +240,15 @@ button { font: inherit; color: inherit; }
   const CORE_VALUE = 20000;
   const COL = { found: -540, audit: 0, install: 540, manage: 1080 };
   const EDITABLE = new Set(['sticky', 'text', 'title', 'label']);
-  const KEY = 'vyra-board-v1';
+  const KEY = 'vyra-board-v2';
+  const CALC = new Set(['audit', 'gain', 'gap']);
+  const ELEMENTS = {
+    audit: ['Sales audit', 'Leads to jobs sold, with every drop-off'],
+    gain: ['Close rate gain', 'What a higher close rate is worth'],
+    gap: ['Gap to $1M', 'What it takes to get there'],
+    timeline: ['Timeline', 'Day 1 to month 6'],
+    stat: ['Big number', 'One number and a line'],
+  };
 
   const $ = (id) => document.getElementById(id);
   const vp = $('vp'), world = $('world'), svg = $('links');
@@ -224,7 +266,7 @@ button { font: inherit; color: inherit; }
         { id: 'p1', type: 'pillar', ref: 'p1', x: COL.audit, y: 120, w: 380 },
         { id: 'p2', type: 'pillar', ref: 'p2', x: COL.install, y: 120, w: 380 },
         { id: 'p3', type: 'pillar', ref: 'p3', x: COL.manage, y: 120, w: 380 },
-        { id: 'funnel', type: 'funnel', x: COL.audit, y: 390, w: 380, vals: ['', '', '', ''] },
+        { id: 'audit', type: 'audit', x: COL.audit, y: 390, w: 470, vals: {} },
         { id: 'rep', type: 'core', ref: 'rep', x: COL.install, y: 390, w: 380 },
         { id: 'team', type: 'core', ref: 'team', x: COL.manage, y: 390, w: 380 },
         { id: 'kpis', type: 'kpis', x: COL.manage, y: 560, w: 380 },
@@ -259,6 +301,7 @@ button { font: inherit; color: inherit; }
   function classOf(it) {
     if (it.type === 'sticky') return 'sticky c-' + (it.color || 'white');
     if (EDITABLE.has(it.type)) return 'textitem ' + it.type;
+    if (CALC.has(it.type)) return 'card calc ' + it.type;
     return 'card ' + it.type;
   }
   function fixState(p) {
@@ -279,9 +322,54 @@ button { font: inherit; color: inherit; }
         const rows = [['Leads a month', '#'], ['Booked', '%'], ['Quoted', '%'], ['Closed', '%']];
         return `<div class="row"><span class="cn">Your numbers</span><span class="tag">Day 1</span></div>` + rows.map((r, i) => `<div class="frow"><span>${r[0]}</span><span class="fv" contenteditable="true" spellcheck="false" data-i="${i}" data-ph="${r[1]}">${esc((it.vals || [])[i])}</span></div>`).join('');
       }
+      case 'audit': return `<div class="row"><span class="cn">Sales audit</span><span class="tag">Satellite View</span></div>` + ins(it, [['leads', 'Leads a month', '120', ''], ['booked', 'Booked', '70', '%'], ['ran', 'Ran', '90', '%'], ['quoted', 'Quoted', '85', '%'], ['closed', 'Closed', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']]) + '<div class="out" data-out></div>';
+      case 'gain': return `<div class="row"><span class="cn">Close rate gain</span><span class="tag">The Install</span></div>` + ins(it, [['quotes', 'Quotes a month', '60', ''], ['ticket', 'Average ticket', '9,000', '$'], ['now', 'Close rate now', '40', '%'], ['goal', 'Close rate goal', '52', '%']], 'c2') + '<div class="out" data-out></div>';
+      case 'gap': return `<div class="row"><span class="cn">Gap to $1M</span><span class="tag">The goal</span></div>` + ins(it, [['rev', 'Revenue a year now', '800,000', '$'], ['ticket', 'Average install', '9,000', '$']], 'c2') + '<div class="out" data-out></div>';
+      case 'stat': { const v = it.vals || {}; return `<span class="fx sn" contenteditable="true" spellcheck="false" data-k="n" data-ph="$200K">${esc(v.n)}</span><span class="fx sl" contenteditable="true" spellcheck="false" data-k="l" data-ph="Added a year">${esc(v.l)}</span>`; }
+      case 'timeline': return `<div class="row"><span class="cn">The timeline</span></div><div class="tl"><div><small>Day 1</small><b>Satellite View audit</b></div><div><small>Weeks 1–4</small><b>Install the systems</b></div><div><small>Every week</small><b>Mission Control</b></div><div><small>Month 6</small><b>On pace for +$200K a year</b></div></div>`;
       case 'kpis': return `<div class="row"><span class="cn">Tracked every week</span><span class="tag">Core</span></div><div class="kg"><span>Close rate</span><span>Average ticket</span><span>Follow-ups</span><span>Each rep's KPIs</span></div>`;
     }
     return '';
+  }
+  function ins(it, defs, cls) {
+    const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {};
+    return `<div class="ins ${cls || ''}">` + defs.map(([k, label, ph, unit]) => `<div class="in"><label>${label}</label><div class="iv">${unit === '$' ? '<i>$</i>' : ''}<span class="fx" contenteditable="true" spellcheck="false" inputmode="decimal" data-k="${k}" data-ph="${ph}">${esc(v[k])}</span>${unit === '%' ? '<i>%</i>' : ''}</div></div>`).join('') + '</div>';
+  }
+  function num(x) {
+    if (x == null || x === '') return NaN;
+    let t = String(x).toLowerCase().replace(/[$,%\s]/g, ''), m = 1;
+    if (t.endsWith('k')) { m = 1e3; t = t.slice(0, -1); } else if (t.endsWith('m')) { m = 1e6; t = t.slice(0, -1); }
+    const n = parseFloat(t); return isFinite(n) ? n * m : NaN;
+  }
+  const cnt = (n) => Math.abs(n) >= 10 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10);
+  const big = (n) => { const a = Math.abs(n), sg = n < 0 ? '−' : ''; if (a >= 1e6) return sg + '$' + (a / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'; if (a >= 1e4) return sg + '$' + Math.round(a / 1e3) + 'K'; return sg + money(Math.round(a)); };
+  function compute(it, el) {
+    el = el || els.get(it.id); const out = el && el.querySelector('[data-out]'); if (!out) return;
+    const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {}, g = (k) => num(v[k]);
+    let h = '';
+    if (it.type === 'audit') {
+      const L = g('leads');
+      if (!(L > 0)) h = '<div class="note">Type the numbers to see where jobs drop off.</div>';
+      else {
+        const steps = [['Leads', L]]; let cur = L;
+        for (const [name, k] of [['Booked', 'booked'], ['Ran', 'ran'], ['Quoted', 'quoted'], ['Sold', 'closed']]) { const r = g(k); if (!(r >= 0)) break; cur = cur * r / 100; steps.push([name, cur]); }
+        let worst = 0, worstLost = 0;
+        steps.forEach((s, i) => { if (i) { const lost = steps[i - 1][1] - s[1]; if (lost > worstLost) { worstLost = lost; worst = i; } } });
+        h = steps.map((s, i) => `<div class="bar-row${i === worst && i ? ' worst' : ''}"><span>${s[0]}</span><span class="bc">${cnt(s[1])}</span><span><div class="bar" style="width:${Math.max(1, Math.min(100, s[1] / L * 100))}%"></div></span><span class="bl">${i ? '−' + cnt(steps[i - 1][1] - s[1]) : ''}</span></div>`).join('');
+        if (worst) h += `<div class="note">Biggest drop-off: <b>${steps[worst - 1][0]} → ${steps[worst][0]}</b>, ${cnt(worstLost)} a month.</div>`;
+        const t = g('ticket');
+        if (steps.length === 5 && t > 0) { const sold = steps[4][1]; h += `<div class="res"><div><small>Jobs sold a month</small><b>${cnt(sold)}</b></div><div><small>Revenue a month</small><b>${big(sold * t)}</b></div><div><small>Revenue a year</small><b>${big(sold * t * 12)}</b></div></div>`; }
+      }
+    } else if (it.type === 'gain') {
+      const Q = g('quotes'), t = g('ticket'), a = g('now'), b = g('goal');
+      if (!(Q > 0 && t > 0 && a >= 0 && b >= 0)) h = '<div class="note">Type the numbers to see what the higher close rate is worth.</div>';
+      else { const extra = Q * (b - a) / 100; h = `<div class="res"><div><small>Extra jobs a month</small><b>${cnt(extra)}</b></div><div><small>Extra a month</small><b>${big(extra * t)}</b></div><div><small>Extra a year</small><b>${big(extra * t * 12)}</b></div></div>`; }
+    } else if (it.type === 'gap') {
+      const R = g('rev'), t = g('ticket');
+      if (!(R > 0)) h = '<div class="note">Type his revenue to see the gap.</div>';
+      else { const gap = Math.max(0, 1e6 - R); h = `<div class="res"><div><small>Gap to $1M</small><b>${big(gap)}</b></div><div><small>Extra a month</small><b>${big(gap / 12)}</b></div><div><small>Extra jobs a month</small><b>${t > 0 ? cnt(gap / 12 / t) : '—'}</b></div></div>`; }
+    }
+    out.innerHTML = h;
   }
   function render() {
     world.querySelectorAll('.item').forEach((e) => e.remove()); els.clear();
@@ -293,6 +381,7 @@ button { font: inherit; color: inherit; }
       if (it.w) el.style.width = it.w + 'px';
       el.innerHTML = inner(it) + `<button class="x" type="button" data-del="${it.id}" aria-label="Delete">×</button>`;
       world.appendChild(el); els.set(it.id, el);
+      if (CALC.has(it.type)) compute(it, el);
     }
     paintSel(); renderLinks(); updateLib(); updateValue();
   }
@@ -380,8 +469,10 @@ button { font: inherit; color: inherit; }
     addItem({ id: nid(), type: 'bonus', ref, x: COL.install, y: colBottom(COL.install, 390), w: 380 });
   }
   function centerPoint() { const L = libOpen() ? 368 : 70; return toWorld(L + (innerWidth - L) / 2, innerHeight / 2); }
-  function addNote(color, at) { const p = at || centerPoint(); addItem({ id: nid(), type: 'sticky', color, x: Math.round(p.x - 110), y: Math.round(p.y - 70), w: 220, text: '' }, true); }
+  function addNote(color, at) { const p = at || centerPoint(); const [x, y] = at ? [Math.round(p.x - 110), Math.round(p.y - 70)] : freeSpot(Math.round(p.x - 110), Math.round(p.y - 70)); addItem({ id: nid(), type: 'sticky', color, x, y, w: 220, text: '' }, true); }
   function addText(at) { const p = at || centerPoint(); addItem({ id: nid(), type: 'text', x: Math.round(p.x - 20), y: Math.round(p.y - 20), text: '' }, true); }
+  function freeSpot(x, y) { let n = 0; while (n < 30 && state.items.some((i) => Math.abs(i.x - x) < 36 && Math.abs(i.y - y) < 36)) { x += 48; y += 48; n++; } return [x, y]; }
+  function addElement(kind) { const c = centerPoint(), w = kind === 'timeline' ? 800 : kind === 'stat' ? 320 : 470; const [x, y] = freeSpot(Math.round(c.x - w / 2), Math.round(c.y - 140)); addItem({ id: nid(), type: kind, x, y, w, vals: {} }); }
   function removeItem(id) {
     state.items = state.items.filter((i) => i.id !== id);
     state.links = state.links.filter((l) => l.from !== id && l.to !== id);
@@ -408,6 +499,7 @@ button { font: inherit; color: inherit; }
 
   // ---------- library ----------
   $('lib-problems').innerHTML = Object.entries(CAT.problem).map(([k, p]) => `<button type="button" class="li" data-prob="${k}"><span class="ln">${p.name}</span><span class="ls">${p.big} ${p.vs}</span></button>`).join('');
+  $('lib-elements').innerHTML = Object.entries(ELEMENTS).map(([k, [n, sub]]) => `<button type="button" class="li" data-el="${k}"><span class="ln">${n}</span><span class="ls">${sub}</span></button>`).join('');
   $('lib-bonuses').innerHTML = Object.entries(CAT.bonus).map(([k, b]) => `<button type="button" class="li" data-bonus="${k}"><span class="ln">${b.name}</span><span class="ls">${b.text.split('.')[0]}. <span class="lv">${money(b.value)}</span></span></button>`).join('');
   function updateLib() {
     document.querySelectorAll('[data-prob]').forEach((b) => b.classList.toggle('on', state.items.some((i) => i.type === 'problem' && i.ref === b.dataset.prob)));
@@ -419,6 +511,7 @@ button { font: inherit; color: inherit; }
     $('value').textContent = 'Value ' + money(CORE_VALUE + extra);
   }
   $('lib').addEventListener('click', (e) => {
+    const x = e.target.closest('[data-el]'); if (x) { addElement(x.dataset.el); return; }
     const p = e.target.closest('[data-prob]'), b = e.target.closest('[data-bonus]'), n = e.target.closest('[data-addnote]'), t = e.target.closest('[data-addtext]');
     if (p) addProblem(p.dataset.prob); else if (b) addBonus(b.dataset.bonus); else if (n) addNote(n.dataset.addnote); else if (t) addText();
   });
@@ -508,8 +601,14 @@ button { font: inherit; color: inherit; }
     const d = e.target.closest('[data-del]'); if (d) { removeItem(d.dataset.del); return; }
     const f = e.target.closest('[data-fix]'); if (f && !f.disabled) addBonus(f.dataset.fix);
   });
-  world.addEventListener('input', (e) => { const fv = e.target.closest('.fv'); if (!fv) return; const it = getItem(fv.closest('.item').dataset.id); it.vals = it.vals || ['', '', '', '']; it.vals[+fv.dataset.i] = fv.textContent.trim(); save(); });
-  world.addEventListener('focusout', (e) => { if (e.target.closest('.fv')) commit(); });
+  world.addEventListener('input', (e) => {
+    const f = e.target.closest('[data-k], .fv'); if (!f) return;
+    const el = f.closest('.item'), it = el && getItem(el.dataset.id); if (!it) return;
+    if (f.dataset.k) { if (!it.vals || Array.isArray(it.vals)) it.vals = {}; it.vals[f.dataset.k] = f.textContent.trim(); compute(it, el); }
+    else { it.vals = Array.isArray(it.vals) ? it.vals : ['', '', '', '']; it.vals[+f.dataset.i] = f.textContent.trim(); }
+    renderLinks(); save();
+  });
+  world.addEventListener('focusout', (e) => { if (e.target.closest('[data-k], .fv')) commit(); });
 
   document.addEventListener('keydown', (e) => {
     const ae = document.activeElement;
