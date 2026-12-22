@@ -472,7 +472,7 @@ button { font: inherit; color: inherit; }
   function addNote(color, at) { const p = at || centerPoint(); const [x, y] = at ? [Math.round(p.x - 110), Math.round(p.y - 70)] : freeSpot(Math.round(p.x - 110), Math.round(p.y - 70)); addItem({ id: nid(), type: 'sticky', color, x, y, w: 220, text: '' }, true); }
   function addText(at) { const p = at || centerPoint(); addItem({ id: nid(), type: 'text', x: Math.round(p.x - 20), y: Math.round(p.y - 20), text: '' }, true); }
   function freeSpot(x, y) { let n = 0; while (n < 30 && state.items.some((i) => Math.abs(i.x - x) < 36 && Math.abs(i.y - y) < 36)) { x += 48; y += 48; n++; } return [x, y]; }
-  function addElement(kind) { const c = centerPoint(), w = kind === 'timeline' ? 800 : kind === 'stat' ? 320 : 470; const [x, y] = freeSpot(Math.round(c.x - w / 2), Math.round(c.y - 140)); addItem({ id: nid(), type: kind, x, y, w, vals: {} }); }
+  function addElement(kind) { const w = kind === 'timeline' ? 800 : kind === 'stat' ? 320 : 470, x = COL.manage + 560; addItem({ id: nid(), type: kind, x, y: colBottom(x, 120), w, vals: {} }); }
   function removeItem(id) {
     state.items = state.items.filter((i) => i.id !== id);
     state.links = state.links.filter((l) => l.from !== id && l.to !== id);
