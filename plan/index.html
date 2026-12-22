@@ -35,11 +35,13 @@ button { font: inherit; color: inherit; }
 /* items */
 .item { position: absolute; cursor: grab; }
 .item.drag { cursor: grabbing; z-index: 5; }
-.item.sel { outline: 2px solid var(--ink); outline-offset: 6px; z-index: 4; }
-.item.from { outline: 2px dashed var(--ink); outline-offset: 6px; }
-.item .x { display: none; position: absolute; top: -17px; right: -17px; width: 28px; height: 28px; border-radius: 999px; border: 2px solid #fff; background: var(--ink); color: #fff; font-size: 16px; line-height: 1; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: 0 4px 10px -4px rgba(0,0,0,.4); }
+.item.sel { z-index: 4; }
+.item.sel::after, .item.from::after { content: ""; position: absolute; inset: -8px; z-index: 1; border: 2px solid var(--ink); border-radius: 24px; pointer-events: none; }
+.item.from::after { border-style: dashed; }
+.sticky.sel::after, .sticky.from::after, .textitem.sel::after, .textitem.from::after { border-radius: 12px; }
+.item .x { display: none; position: absolute; z-index: 2; top: -17px; right: -17px; width: 28px; height: 28px; border-radius: 999px; border: 2px solid #fff; background: var(--ink); color: #fff; font-size: 16px; line-height: 1; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: 0 4px 10px -4px rgba(0,0,0,.4); }
 .item.sel.solo .x { display: flex; }
-.item.sel:not(.solo) { outline: 1.5px solid rgba(17,17,19,.35); outline-offset: 4px; }
+.item.sel:not(.solo)::after { inset: -6px; border: 1.5px solid rgba(17,17,19,.35); }
 #selframe { position: fixed; z-index: 15; pointer-events: none; border: 1.5px solid rgba(17,17,19,.6); border-radius: 14px; }
 #selframe.grp { border-style: dashed; border-color: var(--ink); }
 #marq { position: fixed; z-index: 16; pointer-events: none; border: 1.5px solid rgba(17,17,19,.7); background: rgba(17,17,19,.05); border-radius: 6px; }
@@ -108,10 +110,17 @@ button { font: inherit; color: inherit; }
 .calc .fx:focus { border-bottom-color: var(--ink); }
 .fx:empty::before { content: attr(data-ph); color: #D2D2D7; }
 .calc .out { margin-top: 14px; }
-.bar-row { display: grid; grid-template-columns: 58px 50px minmax(0, 1fr) 50px 48px; align-items: center; gap: 8px; padding: 4px 0; font-size: 13.5px; }
+.bar-row { display: grid; grid-template-columns: 58px 50px minmax(0, 1fr) 52px; align-items: center; gap: 8px; padding: 4px 0; font-size: 13.5px; }
 .bar-row.bh { padding: 0 0 2px; font-size: 10.5px; color: var(--soft); font-family: var(--mono); letter-spacing: .04em; }
 .bar-row .br { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
 .note.warn { color: var(--ink); font-weight: 600; }
+.rates { margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rates .rt { padding: 8px 10px 9px; border-radius: 12px; border: 1px solid var(--line); background: #FBFBFC; }
+.rates small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.2; }
+.rates b { display: block; margin-top: 3px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.rates em { display: block; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--soft); margin-top: 1px; }
+.rates .rt.con { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rates .rt.con small, .rates .rt.con em { color: #A9ACB2; }
 .mode { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
 .mode button { border: 0; background: none; border-radius: 999px; padding: 2px 11px; font-family: var(--mono); font-size: 12px; cursor: pointer; color: var(--muted); }
 .mode button[aria-pressed="true"] { background: var(--ink); color: #fff; }
@@ -342,7 +351,7 @@ button { font: inherit; color: inherit; }
     pct: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked, % of leads', '70', '%'], ['ran', 'Ran, % of booked', '90', '%'], ['quoted', 'Quoted, % of ran', '85', '%'], ['closed', 'Closed, % of quoted', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']],
   };
   // Boards saved before the switch existed typed percents, so no mode means percents.
-  const auditMode = (it) => (it && it.vals && it.vals.mode === 'count' ? 'count' : 'pct');
+  const auditMode = () => 'count';
   const HIRE_DEFAULTS = { name: '', dials: '200', days: '20', book: '1', close: '5', deal: '20,000', comm: '10', per: '' };
   const CLIENT_TOP = [['shop', 'Shop name', 'Shop name', '', 'text', 'w2'], ['owner', "Owner's first name", 'First name', '', 'text'], ['rev', 'Revenue a year', '800,000', '$'], ['leads', 'Leads a month', '120', ''], ['ticket', 'Average ticket', '9,000', '$']];
   const CLIENT_FIELDS = [
@@ -500,7 +509,7 @@ button { font: inherit; color: inherit; }
     setItem('prepared', (it) => { it.text = owner ? `Prepared for ${owner}` : 'The plan'; });
     setItem('title', (it) => { it.text = `How we get ${shop || 'your shop'} to $1M.`; });
     const g = (k) => (info[k] || '').trim();
-    const fm = info.mode === 'pct' ? 'pct' : 'count';
+    const fm = 'count';
     setItem('audit', (it) => { it.vals = { mode: fm, leads: g('leads'), booked: g('booked'), ran: g('ran'), quoted: g('quoted'), closed: g('closed'), ticket: g('ticket') }; });
     setItem('gap', (it) => { it.vals = { rev: g('rev'), ticket: g('ticket') }; });
     // Close rate gain: quotes a month and his close rate now, worked out from the funnel he gave.
@@ -566,7 +575,7 @@ button { font: inherit; color: inherit; }
       case 'core': { const c = CAT.core[it.ref]; return `<div class="row"><span class="cn">${c.name}</span><span class="tag">Core</span></div><p class="cd">${c.text}</p>`; }
       case 'bonus': { const b = CAT.bonus[it.ref]; return `<div class="row"><span class="cn">${b.name}</span><span class="tag">Bonus</span></div><p class="cd">${b.text}</p><div class="val">Value ${money(b.value)}</div>`; }
       case 'problem': { const p = CAT.problem[it.ref]; return `<div class="row"><span class="cn">${p.name}</span><span class="tag">Problem</span></div><div class="big">${p.big}${p.vs ? `<span>${p.vs}</span>` : ''}</div><p class="cd">${p.cap}</p>${fixState(p)}`; }
-      case 'audit': { const m = auditMode(it); return `<div class="row"><span class="cn">Sales audit</span><span class="mode" title="Type how many a month (#) or the rate at each step (%)"><button type="button" data-mode="count" aria-pressed="${m === 'count'}">#</button><button type="button" data-mode="pct" aria-pressed="${m === 'pct'}">%</button></span></div>` + ins(it, AUDIT_DEFS[m]) + out; }
+      case 'audit': return `<div class="row"><span class="cn">Sales audit</span><span class="tag">Satellite View</span></div>` + ins(it, AUDIT_DEFS.count) + out;
       case 'gain': return `<div class="row"><span class="cn">Close rate gain</span><span class="tag">The Install</span></div>` + ins(it, [['quotes', 'Quotes a month', '60', ''], ['ticket', 'Average ticket', '9,000', '$'], ['now', 'Close rate now', '40', '%'], ['goal', 'Close rate goal', '52', '%']], 'c2') + out;
       case 'gap': return `<div class="row"><span class="cn">Gap to $1M</span><span class="tag">The goal</span></div>` + ins(it, [['rev', 'Revenue a year now', '800,000', '$'], ['ticket', 'Average install', '9,000', '$']], 'c2') + out;
       case 'earn': return `<div class="row"><span class="cn">What you could make</span><span class="tag">Example</span></div>` + ins(it, [['dials', 'Dials a day', '200', ''], ['days', 'Days a month', '20', ''], ['book', 'Booked, of dials', '1', '%'], ['close', 'Closed, of booked', '5', '%'], ['deal', 'Deal size', '20,000', '$'], ['comm', 'Commission', '10', '%'], ['per', 'Per booked call', '0', '$']]) + out;
@@ -595,32 +604,32 @@ button { font: inherit; color: inherit; }
     const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {}, g = (k) => num(v[k]);
     let h = '';
     if (it.type === 'audit') {
-      const pct = auditMode(it) === 'pct', L = g('leads');
+      const L = g('leads');
       if (!(L > 0)) h = '<div class="note">Type the leads a month to start.</div>';
       else {
-        // Each step: how many a month (v) and what share of the step before it made it (rate).
-        const steps = [{ n: 'Leads', v: L, rate: null }]; let err = '', missing = '';
-        for (const [name, k] of [['Booked', 'booked'], ['Ran', 'ran'], ['Quoted', 'quoted'], ['Sold', 'closed']]) {
+        // Everything is typed as how many a month. The rates are worked out from those counts.
+        const STEPS = [
+          ['Booked', 'booked', 'Booking rate', (a, b) => `${a} of ${b} leads booked`],
+          ['Ran', 'ran', 'Show rate', (a, b) => `${a} of ${b} booked calls ran`],
+          ['Quoted', 'quoted', 'Quote rate', (a, b) => `${a} of ${b} visits got a quote`],
+          ['Sold', 'closed', 'Close rate', (a, b) => `${a} of ${b} quotes closed`],
+        ];
+        const steps = [{ n: 'Leads', v: L }]; let err = '', missing = '';
+        for (const [name, k, rateName, say] of STEPS) {
           const raw = g(k), prev = steps[steps.length - 1];
           if (!(raw >= 0)) { missing = name; break; }
-          if (pct) {
-            if (raw > 100) { err = `${name} can't be more than 100%.`; break; }
-            steps.push({ n: name, v: prev.v * raw / 100, rate: raw });
-          } else {
-            if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).`; break; }
-            steps.push({ n: name, v: raw, rate: prev.v > 0 ? raw / prev.v * 100 : 0 });
-          }
+          if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).`; break; }
+          steps.push({ n: name, v: raw, rate: raw / prev.v * 100, lost: prev.v - raw, rateName, say });
         }
-        // Drop-offs come from the numbers shown, so they always add up on screen.
-        const shown = steps.map((s) => rd(s.v)), lost = steps.map((s, i) => (i ? rd(shown[i - 1] - shown[i]) : 0));
-        let worst = 0; lost.forEach((x, i) => { if (i && x > lost[worst] ) worst = i; });
-        if (worst && !(lost[worst] > 0)) worst = 0;
-        h = '<div class="bar-row bh"><span></span><span class="bc">a month</span><span></span><span class="br">kept</span><span class="bl">lost</span></div>'
-          + steps.map((s, i) => `<div class="bar-row${i === worst && i ? ' worst' : ''}"><span>${s.n}</span><span class="bc">${nf(shown[i])}</span><span><div class="bar" style="width:${Math.max(1, Math.min(100, s.v / L * 100))}%"></div></span><span class="br">${i ? f1(s.rate) + '%' : ''}</span><span class="bl">${i ? '−' + nf(lost[i]) : ''}</span></div>`).join('');
-        if (worst) h += `<div class="note">Biggest drop-off: <b>${steps[worst - 1].n} → ${steps[worst].n}</b>, ${nf(lost[worst])} a month.</div>`;
+        // The constraint is the weakest step: the lowest rate (ignored when every step keeps 100%).
+        let c = 0; for (let i = 1; i < steps.length; i++) if (steps[i].rate < 100 && (!c || steps[i].rate < steps[c].rate)) c = i;
+        h = '<div class="bar-row bh"><span></span><span class="bc">a month</span><span></span><span class="bl">lost</span></div>'
+          + steps.map((s, i) => `<div class="bar-row${i && i === c ? ' worst' : ''}"><span>${s.n}</span><span class="bc">${nf(s.v)}</span><span><div class="bar" style="width:${Math.max(1, Math.min(100, s.v / L * 100))}%"></div></span><span class="bl">${i ? '−' + nf(s.lost) : ''}</span></div>`).join('');
+        if (steps.length > 1) h += '<div class="rates">' + steps.slice(1).map((s, j) => `<div class="rt${j + 1 === c ? ' con' : ''}"><small>${s.rateName}</small><b>${f1(s.rate)}%</b><em>−${nf(s.lost)} lost</em></div>`).join('') + '</div>';
+        if (c) h += `<div class="note"><b>Constraint: ${steps[c].rateName.toLowerCase()}.</b> ${steps[c].say(nf(steps[c].v), nf(steps[c - 1].v))}, so ${nf(steps[c].lost)} a month drop off here.</div>`;
         const t = g('ticket');
         if (err) h += `<div class="note warn">${err}</div>`;
-        else if (missing) h += `<div class="note">Type <b>${missing}</b> to keep going.</div>`;
+        else if (missing) h += `<div class="note">Type <b>${missing.toLowerCase()} a month</b> to keep going.</div>`;
         else {
           const sold = steps[4].v;
           h += `<div class="note">${f1(sold / L * 100)}% of leads turn into a sold job.</div>`;
@@ -1028,7 +1037,7 @@ button { font: inherit; color: inherit; }
     $('m-sub').textContent = hire ? 'Type their name and the numbers. It fills in the job and what they could make.' : 'Type what he told you. It fills in the whole board. Leave anything blank you don\'t know yet.';
     $('m-ok').textContent = mode === 'new' ? 'Build the board' : 'Update the board';
     const vals = mode === 'new' ? (hire ? { ...HIRE_DEFAULTS } : {}) : currentInfo();
-    formMode = vals.mode === 'pct' ? 'pct' : 'count';
+    formMode = 'count';
     $('m-fields').innerHTML = hire ? fieldsHTML(HIRE_FIELDS, vals) : clientFieldsHTML(vals);
     $('m-extra').innerHTML = hire ? '' : `<div class="chips2"><h4>Problems he has</h4><div class="cg">${Object.entries(CAT.problem).map(([key, p]) => `<button type="button" data-pk="${key}" aria-pressed="${(vals.problems || []).includes(key)}">${p.name}</button>`).join('')}</div></div>`;
     closeMenu(); $('modal').hidden = false;
@@ -1040,7 +1049,6 @@ button { font: inherit; color: inherit; }
   function clientFieldsHTML(vals) {
     const fun = AUDIT_DEFS[formMode].slice(1, 5);
     return fieldsHTML(CLIENT_TOP, vals)
-      + `<div class="f w3"><span class="fl">His sales numbers are</span><span class="seg"><button type="button" data-fm="count" aria-pressed="${formMode === 'count'}">How many a month</button><button type="button" data-fm="pct" aria-pressed="${formMode === 'pct'}">Percents</button></span></div>`
       + fieldsHTML(fun, vals) + fieldsHTML([['goal', 'Close rate goal', 'auto: +12', '%']], vals);
   }
   $('m-fields').addEventListener('click', (e) => {
