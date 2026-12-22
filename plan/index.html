@@ -108,7 +108,16 @@ button { font: inherit; color: inherit; }
 .calc .fx:focus { border-bottom-color: var(--ink); }
 .fx:empty::before { content: attr(data-ph); color: #D2D2D7; }
 .calc .out { margin-top: 14px; }
-.bar-row { display: grid; grid-template-columns: 66px 56px minmax(0, 1fr) 62px; align-items: center; gap: 8px; padding: 4px 0; font-size: 13.5px; }
+.bar-row { display: grid; grid-template-columns: 58px 50px minmax(0, 1fr) 50px 48px; align-items: center; gap: 8px; padding: 4px 0; font-size: 13.5px; }
+.bar-row.bh { padding: 0 0 2px; font-size: 10.5px; color: var(--soft); font-family: var(--mono); letter-spacing: .04em; }
+.bar-row .br { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+.note.warn { color: var(--ink); font-weight: 600; }
+.mode { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+.mode button { border: 0; background: none; border-radius: 999px; padding: 2px 11px; font-family: var(--mono); font-size: 12px; cursor: pointer; color: var(--muted); }
+.mode button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 7px 16px; font-size: 13.5px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .bar-row .bc { font-family: var(--mono); text-align: right; }
 .bar { height: 14px; border-radius: 4px; background: var(--chrome); border: 1px solid #C9CBD0; min-width: 3px; }
 .bar-row .bl { font-family: var(--mono); font-size: 12px; color: var(--soft); text-align: right; }
@@ -273,7 +282,7 @@ button { font: inherit; color: inherit; }
   <button type="button" id="seldup" title="Duplicate (⌘D)"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></svg>Duplicate</button>
   <button type="button" id="seldel" class="danger" title="Delete"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>Delete</button>
 </div>
-<div class="hint" id="hint">Drag to select · Scroll, right-drag or space + drag to move around · Double-click for a sticky</div>
+<div class="hint" id="hint">Drag to select · Scroll, right-drag or space + drag to move · Double-click for a sticky</div>
 
 <div class="modal" id="modal" hidden>
   <form class="sheet" id="sheet" autocomplete="off">
@@ -327,7 +336,15 @@ button { font: inherit; color: inherit; }
     box: ['Text card', 'A heading and a few lines'],
   };
   const STORE = 'vyra-boards-v1';
+  // Sales audit: "count" = he gives how many a month; "pct" = he gives the rate at each step.
+  const AUDIT_DEFS = {
+    count: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked a month', '84', ''], ['ran', 'Ran a month', '76', ''], ['quoted', 'Quoted a month', '64', ''], ['closed', 'Sold a month', '26', ''], ['ticket', 'Average ticket', '9,000', '$']],
+    pct: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked, % of leads', '70', '%'], ['ran', 'Ran, % of booked', '90', '%'], ['quoted', 'Quoted, % of ran', '85', '%'], ['closed', 'Closed, % of quoted', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']],
+  };
+  // Boards saved before the switch existed typed percents, so no mode means percents.
+  const auditMode = (it) => (it && it.vals && it.vals.mode === 'count' ? 'count' : 'pct');
   const HIRE_DEFAULTS = { name: '', dials: '200', days: '20', book: '1', close: '5', deal: '20,000', comm: '10', per: '' };
+  const CLIENT_TOP = [['shop', 'Shop name', 'Shop name', '', 'text', 'w2'], ['owner', "Owner's first name", 'First name', '', 'text'], ['rev', 'Revenue a year', '800,000', '$'], ['leads', 'Leads a month', '120', ''], ['ticket', 'Average ticket', '9,000', '$']];
   const CLIENT_FIELDS = [
     ['shop', 'Shop name', 'Shop name', '', 'text', 'w2'], ['owner', "Owner's first name", 'First name', '', 'text'],
     ['rev', 'Revenue a year', '800,000', '$'], ['leads', 'Leads a month', '120', ''], ['ticket', 'Average ticket', '9,000', '$'],
@@ -356,7 +373,7 @@ button { font: inherit; color: inherit; }
       { id: 'gap', type: 'gap', x: COL.goal, y: 170, w: 470, vals: {} },
       { id: 'found', type: 'label', x: COL.found, y: 128, text: 'What we found' },
       { id: 'p1', type: 'pillar', ref: 'p1', x: COL.audit, y: 120, w: 380 },
-      { id: 'audit', type: 'audit', x: COL.audit, y: 390, w: 470, vals: {} },
+      { id: 'audit', type: 'audit', x: COL.audit, y: 390, w: 470, vals: { mode: 'count' } },
       { id: 'p2', type: 'pillar', ref: 'p2', x: COL.install, y: 120, w: 380 },
       { id: 'rep', type: 'core', ref: 'rep', x: COL.install, y: 390, w: 380 },
       { id: 'p3', type: 'pillar', ref: 'p3', x: COL.manage, y: 120, w: 380 },
@@ -483,11 +500,15 @@ button { font: inherit; color: inherit; }
     setItem('prepared', (it) => { it.text = owner ? `Prepared for ${owner}` : 'The plan'; });
     setItem('title', (it) => { it.text = `How we get ${shop || 'your shop'} to $1M.`; });
     const g = (k) => (info[k] || '').trim();
-    setItem('audit', (it) => { it.vals = { leads: g('leads'), booked: g('booked'), ran: g('ran'), quoted: g('quoted'), closed: g('closed'), ticket: g('ticket') }; });
+    const fm = info.mode === 'pct' ? 'pct' : 'count';
+    setItem('audit', (it) => { it.vals = { mode: fm, leads: g('leads'), booked: g('booked'), ran: g('ran'), quoted: g('quoted'), closed: g('closed'), ticket: g('ticket') }; });
     setItem('gap', (it) => { it.vals = { rev: g('rev'), ticket: g('ticket') }; });
-    const q = quotesOf(info), c = num(info.closed);
-    const goal = g('goal') || (c >= 0 ? String(Math.min(100, Math.round(c + 12))) : '');
-    setItem('gain', (it) => { it.vals = { quotes: q > 0 ? String(Math.round(q)) : '', ticket: g('ticket'), now: g('closed'), goal }; });
+    // Close rate gain: quotes a month and his close rate now, worked out from the funnel he gave.
+    let q = NaN, c = NaN;
+    if (fm === 'pct') { q = quotesOf(info); c = num(info.closed); }
+    else { q = num(info.quoted); const sold = num(info.closed); c = q > 0 && sold >= 0 && sold <= q ? sold / q * 100 : NaN; }
+    const goal = g('goal') || (c >= 0 ? String(Math.min(100, r1(c + 12))) : '');
+    setItem('gain', (it) => { it.vals = { quotes: q > 0 ? String(r1(q)) : '', ticket: g('ticket'), now: c >= 0 ? String(r1(c)) : '', goal }; });
     const want = new Set(state.info.problems);
     for (const it of state.items.filter((i) => i.type === 'problem' && !want.has(i.ref))) dropItem(it.id);
     render();
@@ -508,7 +529,7 @@ button { font: inherit; color: inherit; }
     const info = { ...(state.info || {}) };
     if (kind === 'client') {
       const a = getItem('audit'), g = getItem('gap');
-      if (a && a.vals && !Array.isArray(a.vals)) pickFilled(a.vals, ['leads', 'booked', 'ran', 'quoted', 'closed', 'ticket'], info);
+      if (a && a.vals && !Array.isArray(a.vals)) { pickFilled(a.vals, ['leads', 'booked', 'ran', 'quoted', 'closed', 'ticket'], info); info.mode = auditMode(a); }
       if (g && g.vals) pickFilled(g.vals, ['rev'], info);
       info.problems = state.items.filter((i) => i.type === 'problem').map((i) => i.ref);
     } else {
@@ -545,7 +566,7 @@ button { font: inherit; color: inherit; }
       case 'core': { const c = CAT.core[it.ref]; return `<div class="row"><span class="cn">${c.name}</span><span class="tag">Core</span></div><p class="cd">${c.text}</p>`; }
       case 'bonus': { const b = CAT.bonus[it.ref]; return `<div class="row"><span class="cn">${b.name}</span><span class="tag">Bonus</span></div><p class="cd">${b.text}</p><div class="val">Value ${money(b.value)}</div>`; }
       case 'problem': { const p = CAT.problem[it.ref]; return `<div class="row"><span class="cn">${p.name}</span><span class="tag">Problem</span></div><div class="big">${p.big}${p.vs ? `<span>${p.vs}</span>` : ''}</div><p class="cd">${p.cap}</p>${fixState(p)}`; }
-      case 'audit': return `<div class="row"><span class="cn">Sales audit</span><span class="tag">Satellite View</span></div>` + ins(it, [['leads', 'Leads a month', '120', ''], ['booked', 'Booked', '70', '%'], ['ran', 'Ran', '90', '%'], ['quoted', 'Quoted', '85', '%'], ['closed', 'Closed', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']]) + out;
+      case 'audit': { const m = auditMode(it); return `<div class="row"><span class="cn">Sales audit</span><span class="mode" title="Type how many a month (#) or the rate at each step (%)"><button type="button" data-mode="count" aria-pressed="${m === 'count'}">#</button><button type="button" data-mode="pct" aria-pressed="${m === 'pct'}">%</button></span></div>` + ins(it, AUDIT_DEFS[m]) + out; }
       case 'gain': return `<div class="row"><span class="cn">Close rate gain</span><span class="tag">The Install</span></div>` + ins(it, [['quotes', 'Quotes a month', '60', ''], ['ticket', 'Average ticket', '9,000', '$'], ['now', 'Close rate now', '40', '%'], ['goal', 'Close rate goal', '52', '%']], 'c2') + out;
       case 'gap': return `<div class="row"><span class="cn">Gap to $1M</span><span class="tag">The goal</span></div>` + ins(it, [['rev', 'Revenue a year now', '800,000', '$'], ['ticket', 'Average install', '9,000', '$']], 'c2') + out;
       case 'earn': return `<div class="row"><span class="cn">What you could make</span><span class="tag">Example</span></div>` + ins(it, [['dials', 'Dials a day', '200', ''], ['days', 'Days a month', '20', ''], ['book', 'Booked, of dials', '1', '%'], ['close', 'Closed, of booked', '5', '%'], ['deal', 'Deal size', '20,000', '$'], ['comm', 'Commission', '10', '%'], ['per', 'Per booked call', '0', '$']]) + out;
@@ -555,43 +576,81 @@ button { font: inherit; color: inherit; }
     }
     return '';
   }
-  const cnt = (n) => Math.abs(n) >= 10 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10);
-  const big = (n) => { const a = Math.abs(n), sg = n < 0 ? '−' : ''; if (a >= 1e6) return sg + '$' + (a / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'; if (a >= 1e4) return sg + '$' + Math.round(a / 1e3) + 'K'; return sg + money(a); };
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const minus = (r, t) => (r < 0 ? '−' : '') + t;
+  // Percents: up to 1 decimal.
+  const f1 = (n) => { const r = r1(n); return minus(r, Math.abs(r).toLocaleString('en-US', { maximumFractionDigits: 1 })); };
+  // Counts: 2 decimals under 10, 1 under 100, whole above, so small numbers are never hidden by rounding.
+  const rd = (n) => { const a = Math.abs(n), p = a < 10 ? 100 : a < 100 ? 10 : 1; return Math.round(n * p) / p; };
+  const nf = (n) => { const r = rd(n); return minus(r, Math.abs(r).toLocaleString('en-US', { maximumFractionDigits: 2 })); };
+  const cnt = nf;
+  const big = (n) => {
+    const a = Math.abs(n), sg = n < 0 ? '−' : '';
+    if (a >= 999500) { const m = (a / 1e6).toFixed(2).replace(/0+$/, '').replace(/\.$/, ''); return sg + '$' + m + 'M'; }
+    if (a >= 1e4) return sg + '$' + Math.round(a / 1e3) + 'K';
+    return sg + money(a);
+  };
   function compute(it, el) {
     el = el || els.get(it.id); const out = el && el.querySelector('[data-out]'); if (!out) return;
     const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {}, g = (k) => num(v[k]);
     let h = '';
     if (it.type === 'audit') {
-      const L = g('leads');
-      if (!(L > 0)) h = '<div class="note">Type the numbers to see where jobs drop off.</div>';
+      const pct = auditMode(it) === 'pct', L = g('leads');
+      if (!(L > 0)) h = '<div class="note">Type the leads a month to start.</div>';
       else {
-        const steps = [['Leads', L]]; let cur = L;
-        for (const [name, k] of [['Booked', 'booked'], ['Ran', 'ran'], ['Quoted', 'quoted'], ['Sold', 'closed']]) { const r = g(k); if (!(r >= 0)) break; cur = cur * r / 100; steps.push([name, cur]); }
-        let worst = 0, worstLost = 0;
-        steps.forEach((s, i) => { if (i) { const lost = steps[i - 1][1] - s[1]; if (lost > worstLost) { worstLost = lost; worst = i; } } });
-        h = steps.map((s, i) => `<div class="bar-row${i === worst && i ? ' worst' : ''}"><span>${s[0]}</span><span class="bc">${cnt(s[1])}</span><span><div class="bar" style="width:${Math.max(1, Math.min(100, s[1] / L * 100))}%"></div></span><span class="bl">${i ? '−' + cnt(steps[i - 1][1] - s[1]) : ''}</span></div>`).join('');
-        if (worst) h += `<div class="note">Biggest drop-off: <b>${steps[worst - 1][0]} → ${steps[worst][0]}</b>, ${cnt(worstLost)} a month.</div>`;
-        if (steps.length < 5) h += `<div class="note">Type <b>${['Booked', 'Ran', 'Quoted', 'Closed'][steps.length - 1]}</b> to keep going.</div>`;
-        else if (!(g('ticket') > 0)) h += '<div class="note">Type the <b>average ticket</b> to see the revenue.</div>';
+        // Each step: how many a month (v) and what share of the step before it made it (rate).
+        const steps = [{ n: 'Leads', v: L, rate: null }]; let err = '', missing = '';
+        for (const [name, k] of [['Booked', 'booked'], ['Ran', 'ran'], ['Quoted', 'quoted'], ['Sold', 'closed']]) {
+          const raw = g(k), prev = steps[steps.length - 1];
+          if (!(raw >= 0)) { missing = name; break; }
+          if (pct) {
+            if (raw > 100) { err = `${name} can't be more than 100%.`; break; }
+            steps.push({ n: name, v: prev.v * raw / 100, rate: raw });
+          } else {
+            if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).`; break; }
+            steps.push({ n: name, v: raw, rate: prev.v > 0 ? raw / prev.v * 100 : 0 });
+          }
+        }
+        // Drop-offs come from the numbers shown, so they always add up on screen.
+        const shown = steps.map((s) => rd(s.v)), lost = steps.map((s, i) => (i ? rd(shown[i - 1] - shown[i]) : 0));
+        let worst = 0; lost.forEach((x, i) => { if (i && x > lost[worst] ) worst = i; });
+        if (worst && !(lost[worst] > 0)) worst = 0;
+        h = '<div class="bar-row bh"><span></span><span class="bc">a month</span><span></span><span class="br">kept</span><span class="bl">lost</span></div>'
+          + steps.map((s, i) => `<div class="bar-row${i === worst && i ? ' worst' : ''}"><span>${s.n}</span><span class="bc">${nf(shown[i])}</span><span><div class="bar" style="width:${Math.max(1, Math.min(100, s.v / L * 100))}%"></div></span><span class="br">${i ? f1(s.rate) + '%' : ''}</span><span class="bl">${i ? '−' + nf(lost[i]) : ''}</span></div>`).join('');
+        if (worst) h += `<div class="note">Biggest drop-off: <b>${steps[worst - 1].n} → ${steps[worst].n}</b>, ${nf(lost[worst])} a month.</div>`;
         const t = g('ticket');
-        if (steps.length === 5 && t > 0) { const sold = steps[4][1]; h += `<div class="res"><div><small>Jobs sold a month</small><b>${cnt(sold)}</b></div><div><small>Revenue a month</small><b>${big(sold * t)}</b></div><div><small>Revenue a year</small><b>${big(sold * t * 12)}</b></div></div>`; }
+        if (err) h += `<div class="note warn">${err}</div>`;
+        else if (missing) h += `<div class="note">Type <b>${missing}</b> to keep going.</div>`;
+        else {
+          const sold = steps[4].v;
+          h += `<div class="note">${f1(sold / L * 100)}% of leads turn into a sold job.</div>`;
+          if (t > 0) h += `<div class="res"><div><small>Jobs sold a month</small><b>${nf(sold)}</b></div><div><small>Revenue a month</small><b>${big(sold * t)}</b></div><div><small>Revenue a year</small><b>${big(sold * t * 12)}</b></div></div>`;
+          else h += '<div class="note">Type the <b>average ticket</b> to see the revenue.</div>';
+        }
       }
     } else if (it.type === 'gain') {
       const Q = g('quotes'), t = g('ticket'), a = g('now'), b = g('goal');
       if (!(Q > 0 && t > 0 && a >= 0 && b >= 0)) h = '<div class="note">Type the numbers to see what the higher close rate is worth.</div>';
-      else { const extra = Q * (b - a) / 100; h = `<div class="res"><div><small>Extra jobs a month</small><b>${cnt(extra)}</b></div><div><small>Extra a month</small><b>${big(extra * t)}</b></div><div><small>Extra a year</small><b>${big(extra * t * 12)}</b></div></div>`; }
+      else if (a > 100 || b > 100) h = '<div class="note warn">A close rate can\'t be more than 100%.</div>';
+      else {
+        const extra = Q * (b - a) / 100;
+        h = `<div class="res"><div><small>Extra jobs a month</small><b>${nf(extra)}</b></div><div><small>Extra a month</small><b>${big(extra * t)}</b></div><div><small>Extra a year</small><b>${big(extra * t * 12)}</b></div></div>`;
+        h += b < a ? '<div class="note">The goal is lower than his close rate now.</div>' : `<div class="note">${nf(Q)} quotes × ${f1(b - a)} more points closed = ${nf(extra)} more jobs a month.</div>`;
+      }
     } else if (it.type === 'gap') {
       const R = g('rev'), t = g('ticket');
       if (!(R > 0)) h = '<div class="note">Type his revenue to see the gap.</div>';
-      else { const gap = Math.max(0, 1e6 - R); h = `<div class="res"><div><small>Gap to $1M</small><b>${big(gap)}</b></div><div><small>Extra a month</small><b>${big(gap / 12)}</b></div><div><small>Extra jobs a month</small><b>${t > 0 ? cnt(gap / 12 / t) : '—'}</b></div></div>`; }
+      else if (R >= 1e6) h = '<div class="note">He\'s already at $1M a year or more.</div>';
+      else { const gap = 1e6 - R; h = `<div class="res"><div><small>Gap to $1M</small><b>${big(gap)}</b></div><div><small>Extra a month</small><b>${big(gap / 12)}</b></div><div><small>Extra jobs a month</small><b>${t > 0 ? nf(gap / 12 / t) : '—'}</b></div></div>`; if (!(t > 0)) h += '<div class="note">Type the average install to see the jobs.</div>'; }
     } else if (it.type === 'earn') {
       const D = g('dials'), days = g('days'), bk = g('book'), cl = g('close'), deal = g('deal'), cm = g('comm'), per = g('per');
       if (!(D > 0 && days > 0 && bk >= 0)) h = '<div class="note">Type the numbers to see what the role pays.</div>';
+      else if (bk > 100 || cl > 100 || cm > 100) h = '<div class="note warn">A rate can\'t be more than 100%.</div>';
       else {
         const dm = D * days, booked = dm * bk / 100, deals = cl >= 0 ? booked * cl / 100 : 0;
         const perDeal = deal > 0 && cm >= 0 ? deal * cm / 100 : 0, perCall = per > 0 ? per : 0;
         const month = booked * perCall + deals * perDeal;
-        h = `<div class="res r4"><div><small>Dials a month</small><b>${cnt(dm)}</b></div><div><small>Calls booked a month</small><b>${cnt(booked)}</b></div><div><small>Deals closed a month</small><b>${cnt(deals)}</b></div><div><small>You make a month</small><b>${big(month)}</b></div></div><div class="yr"><small>You make a year</small><b>${big(month * 12)}</b></div>`;
+        h = `<div class="res r4"><div><small>Dials a month</small><b>${cnt(dm)}</b></div><div><small>Calls booked a month</small><b>${nf(booked)}</b></div><div><small>Deals closed a month</small><b>${nf(deals)}</b></div><div><small>You make a month</small><b>${big(month)}</b></div></div><div class="yr"><small>You make a year</small><b>${big(month * 12)}</b></div>`;
         const parts = []; if (perDeal) parts.push(`${money(perDeal)} for every deal you book that closes`); if (perCall) parts.push(`${money(perCall)} for every call you book`);
         if (parts.length) h += `<div class="note">You make ${parts.join(', plus ')}.</div>`;
       }
@@ -803,7 +862,7 @@ button { font: inherit; color: inherit; }
     let x, y;
     if (kind === 'blank') { const c = centerPoint(); [x, y] = freeSpot(Math.round(c.x - w / 2), Math.round(c.y - 120)); }
     else { x = COL.worth; y = colBottom(x, 120); }
-    addItem({ id: nid(), type: k, x, y, w, vals: {}, text: '' }, k === 'box');
+    addItem({ id: nid(), type: k, x, y, w, vals: k === 'audit' ? { mode: 'count' } : {}, text: '' }, k === 'box');
   }
   function removeItem(id) { dropItem(id); if (arrowFrom === id) arrowFrom = null; selItems.delete(id); commit(); render(); }
   function removeLink(id) { state.links = state.links.filter((l) => l.id !== id); selLink = null; commit(); renderLinks(); }
@@ -862,7 +921,7 @@ button { font: inherit; color: inherit; }
     const t = e.target, ae = document.activeElement;
     if (t.closest('[contenteditable="true"]')) return;
     if (ae && ae.isContentEditable) ae.blur();
-    if (t.closest('.x') || t.closest('.fixbtn')) return;
+    if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]')) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; if (drag && drag.timer) clearTimeout(drag.timer); drag = null; $('marq').hidden = true; vp.classList.remove('panning', 'marq'); return; }
     hideHint();
@@ -947,6 +1006,8 @@ button { font: inherit; color: inherit; }
   vp.addEventListener('gesturechange', (e) => { e.preventDefault(); zoomTo(e.clientX, e.clientY, gz * e.scale); });
 
   world.addEventListener('click', (e) => {
+    const md = e.target.closest('[data-mode]');
+    if (md) { const el = md.closest('.item'), it = el && getItem(el.dataset.id); if (it && auditMode(it) !== md.dataset.mode) { const before = heights(); it.vals = { ...(it.vals || {}), mode: md.dataset.mode }; render(); reflow(before); renderLinks(); commit(); } return; }
     const d = e.target.closest('[data-del]'); if (d) { removeItem(d.dataset.del); return; }
     const f = e.target.closest('[data-fix]'); if (f && !f.disabled) addBonus(f.dataset.fix);
   });
@@ -967,12 +1028,26 @@ button { font: inherit; color: inherit; }
     $('m-sub').textContent = hire ? 'Type their name and the numbers. It fills in the job and what they could make.' : 'Type what he told you. It fills in the whole board. Leave anything blank you don\'t know yet.';
     $('m-ok').textContent = mode === 'new' ? 'Build the board' : 'Update the board';
     const vals = mode === 'new' ? (hire ? { ...HIRE_DEFAULTS } : {}) : currentInfo();
-    $('m-fields').innerHTML = (hire ? HIRE_FIELDS : CLIENT_FIELDS).map(([key, label, ph, unit, type, span]) => `<label class="f ${span || ''}"><span class="fl">${label}</span><span class="inp">${unit === '$' ? '<i>$</i>' : ''}<input name="${key}" type="text" ${type === 'text' ? 'autocapitalize="words"' : 'inputmode="decimal"'} value="${esc(vals[key] || '')}" placeholder="${esc(ph)}">${unit === '%' ? '<i>%</i>' : ''}</span></label>`).join('');
+    formMode = vals.mode === 'pct' ? 'pct' : 'count';
+    $('m-fields').innerHTML = hire ? fieldsHTML(HIRE_FIELDS, vals) : clientFieldsHTML(vals);
     $('m-extra').innerHTML = hire ? '' : `<div class="chips2"><h4>Problems he has</h4><div class="cg">${Object.entries(CAT.problem).map(([key, p]) => `<button type="button" data-pk="${key}" aria-pressed="${(vals.problems || []).includes(key)}">${p.name}</button>`).join('')}</div></div>`;
     closeMenu(); $('modal').hidden = false;
     setTimeout(() => { const first = $('m-fields').querySelector('input'); if (first) first.focus(); }, 30);
   }
   function closeForm() { $('modal').hidden = true; formCtx = null; }
+  let formMode = 'count';
+  const fieldsHTML = (defs, vals) => defs.map(([key, label, ph, unit, type, span]) => `<label class="f ${span || ''}"><span class="fl">${label}</span><span class="inp">${unit === '$' ? '<i>$</i>' : ''}<input name="${key}" type="text" ${type === 'text' ? 'autocapitalize="words"' : 'inputmode="decimal"'} value="${esc(vals[key] || '')}" placeholder="${esc(ph)}">${unit === '%' ? '<i>%</i>' : ''}</span></label>`).join('');
+  function clientFieldsHTML(vals) {
+    const fun = AUDIT_DEFS[formMode].slice(1, 5);
+    return fieldsHTML(CLIENT_TOP, vals)
+      + `<div class="f w3"><span class="fl">His sales numbers are</span><span class="seg"><button type="button" data-fm="count" aria-pressed="${formMode === 'count'}">How many a month</button><button type="button" data-fm="pct" aria-pressed="${formMode === 'pct'}">Percents</button></span></div>`
+      + fieldsHTML(fun, vals) + fieldsHTML([['goal', 'Close rate goal', 'auto: +12', '%']], vals);
+  }
+  $('m-fields').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fm]'); if (!b || b.dataset.fm === formMode) return;
+    const vals = {}; for (const inp of $('m-fields').querySelectorAll('input')) vals[inp.name] = inp.value;
+    formMode = b.dataset.fm; $('m-fields').innerHTML = clientFieldsHTML(vals);
+  });
   $('m-extra').addEventListener('click', (e) => { const b = e.target.closest('[data-pk]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
   $('m-cancel').addEventListener('click', closeForm);
   $('modal').addEventListener('pointerdown', (e) => { if (e.target === $('modal')) closeForm(); });
@@ -980,7 +1055,7 @@ button { font: inherit; color: inherit; }
     e.preventDefault(); if (!formCtx) return;
     const info = {}; for (const inp of $('m-fields').querySelectorAll('input')) info[inp.name] = inp.value.trim();
     const { kind: k, mode } = formCtx;
-    if (k === 'client') info.problems = [...$('m-extra').querySelectorAll('[data-pk][aria-pressed="true"]')].map((b) => b.dataset.pk);
+    if (k === 'client') { info.mode = formMode; info.problems = [...$('m-extra').querySelectorAll('[data-pk][aria-pressed="true"]')].map((b) => b.dataset.pk); }
     closeForm();
     if (mode === 'new') createBoard(k, info);
     else { const before = heights(); if (k === 'hire') applyHire(info); else applyClient(info); render(); reflow(before); renderLinks(); commit(); updateChrome(); }
