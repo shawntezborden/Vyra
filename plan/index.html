@@ -256,6 +256,38 @@ button { font: inherit; color: inherit; }
 .hint { position: fixed; z-index: 20; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(17,17,19,.86); color: #fff; font-size: 12.5px; white-space: nowrap; transition: opacity .6s; pointer-events: none; }
 .hint.gone { opacity: 0; }
 
+/* sign-in, sharing, view only */
+.gate { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background-color: #FAFAFB; background-image: radial-gradient(circle, #CDCFD4 1.15px, transparent 1.6px); background-size: 24px 24px; }
+.gate[hidden] { display: none; }
+.gate-card { width: min(440px, 100%); padding: 30px 28px 26px; border-radius: 22px; border: 1px solid var(--line); background: #fff; box-shadow: 0 40px 90px -40px rgba(17,17,19,.45); text-align: center; user-select: text; -webkit-user-select: text; }
+.gate-logo { width: 64px; height: auto; display: block; margin: 0 auto 14px; }
+.gate h1 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
+.gate-sub { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.gate form { margin-top: 18px; display: grid; gap: 10px; }
+.gate .inp, .share-add .inp { display: flex; align-items: center; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: #FBFBFC; }
+.gate .inp:focus-within, .share-add .inp:focus-within { border-color: var(--ink); background: #fff; }
+.gate input, .share-add input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 16px/1 "Geist", -apple-system, sans-serif; color: var(--ink); }
+.gate .btn-dark { height: 46px; }
+.gate .btn-ghost { margin-top: 18px; }
+.gate-msg { margin: 10px 0 0; min-height: 1.4em; font-size: 14px; color: var(--ink); font-weight: 500; }
+.share-add { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.share-msg { margin: 10px 0 0; min-height: 1.3em; font-size: 14px; color: var(--ink); font-weight: 500; }
+.share-list { margin-top: 6px; border-top: 1px solid var(--line); }
+.share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line-2); font-size: 15px; }
+.share-row button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; }
+.share-row button.arm { background: var(--ink); color: #fff; border-color: var(--ink); }
+.share-empty { margin: 12px 2px; color: var(--muted); font-size: 14px; }
+.share-how { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.pill em { font-style: normal; font-size: 12px; color: var(--soft); padding-left: 10px; border-left: 1px solid var(--line); }
+.pill em[hidden], .pill em:empty { display: none; }
+#robadge { color: var(--ink); font-weight: 600; }
+.menu .acct { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 10px 12px 6px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.menu .acct span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu .acct button { width: auto; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; }
+body.ro .tools, body.ro .lib, body.ro #undo, body.ro #redo, body.ro .acts .sep, body.ro #infobtn, body.ro #sharebtn, body.ro #newbtn,
+body.ro .selbar, body.ro #selframe, body.ro .item .x, body.ro .fixbtn, body.ro .hint, body.ro .value { display: none !important; }
+body.ro #vp, body.ro .item { cursor: grab; }
+
 /* info forms */
 .modal { position: fixed; inset: 0; z-index: 40; background: rgba(250,250,251,.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal[hidden] { display: none; }
@@ -287,7 +319,7 @@ button { font: inherit; color: inherit; }
 <body>
 <div id="vp"><div id="world"><svg id="links" aria-hidden="true"></svg></div></div>
 
-<div class="ui pill"><img src="/assets/brand/vyra-mark-chrome-small.png" alt=""><b>VYRA</b><span id="pilltxt">The plan</span></div>
+<div class="ui pill"><img src="/assets/brand/vyra-mark-chrome-small.png" alt=""><b>VYRA</b><span id="pilltxt">The plan</span><em id="robadge" hidden>View only</em><em id="savest"></em></div>
 
 <div class="ui tools" role="toolbar" aria-label="Tools">
   <button type="button" data-tool="select" aria-pressed="true" title="Select and move (V)" aria-label="Select"><svg viewBox="0 0 24 24"><path d="M5 3.5l13 7.2-5.6 1.6-2.4 5.5z"/></svg></button>
@@ -330,7 +362,9 @@ button { font: inherit; color: inherit; }
   <button type="button" id="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 7h4.5V2.5"/><path d="M19.3 7A8 8 0 1 0 18 17.5"/></svg></button>
   <span class="sep"></span>
   <button type="button" id="infobtn" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M13.5 6.5l3 3"/></svg><span class="lbl" id="infolbl">Client info</span></button>
-  <button type="button" id="boardsbtn" aria-haspopup="true" aria-expanded="false" title="Your boards"><span id="bname">Boards</span><span aria-hidden="true">▾</span></button>
+  <button type="button" id="sharebtn" hidden title="Share this canvas with someone's email"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><path d="M18.5 8v6M15.5 11h6"/></svg><span class="lbl">Share</span></button>
+  <button type="button" id="newbtn" hidden title="New canvas" aria-label="New canvas" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" id="boardsbtn" aria-haspopup="true" aria-expanded="false" title="Your canvases"><span id="bname">Canvases</span><span aria-hidden="true">▾</span></button>
 </div>
 <div class="ui menu" id="menu" hidden></div>
 
@@ -355,6 +389,50 @@ button { font: inherit; color: inherit; }
 <div id="ghost" hidden></div>
 <div id="placehint" hidden>Click where you want it · Esc to cancel</div>
 <div class="hint" id="hint">Drag to select · Scroll, right-drag or space + drag to move · Double-click for a sticky</div>
+
+<div class="modal" id="share" hidden>
+  <div class="sheet share-sheet">
+    <h2>Share this canvas</h2>
+    <p>Only the emails here can open it. They see everything on it, but they can't change anything.</p>
+    <form class="share-add" id="share-form" autocomplete="off">
+      <span class="inp"><input id="share-email" type="email" inputmode="email" placeholder="their@email.com"></span>
+      <button type="submit" class="btn-dark" id="share-btn">Give access</button>
+    </form>
+    <p class="share-msg" id="share-msg"></p>
+    <div class="share-list" id="share-list"></div>
+    <p class="share-how"><b>How they open it:</b> send them the link. They type their email, tap the sign-in link we email them, and the canvas opens.</p>
+    <div class="sheet-foot"><button type="button" class="btn-ghost" id="share-copy">Copy link</button><button type="button" class="btn-dark" id="share-done">Done</button></div>
+  </div>
+</div>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <img src="/assets/brand/vyra-mark-chrome-small.png" alt="Vyra" class="gate-logo">
+    <div data-gate="loading"><p class="gate-sub">Loading…</p></div>
+    <div data-gate="login" hidden>
+      <h1>Sign in to see the canvas</h1>
+      <p class="gate-sub">Type the email it was shared with. We'll email you a sign-in link.</p>
+      <form id="gate-form" autocomplete="on"><span class="inp"><input id="gate-email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"></span><button type="submit" class="btn-dark" id="gate-btn">Email me a sign-in link</button></form>
+      <p class="gate-msg" id="gate-msg"></p>
+    </div>
+    <div data-gate="sent" hidden>
+      <h1>Check your email</h1>
+      <p class="gate-sub">We sent a sign-in link to <b id="gate-to"></b>. Tap it and the canvas opens.</p>
+      <button type="button" class="btn-ghost" id="gate-again">Use a different email</button>
+    </div>
+    <div data-gate="noaccess" hidden>
+      <h1>This canvas isn't shared with you</h1>
+      <p class="gate-sub">You're signed in as <b id="gate-noacc-email"></b>. Ask Vyra to share it with this email, or sign in with a different one.</p>
+      <button type="button" class="btn-ghost" data-gate-signout>Sign in with a different email</button>
+    </div>
+    <div data-gate="empty" hidden>
+      <h1>Nothing's shared with you yet</h1>
+      <p class="gate-sub">When Vyra shares a canvas with <b id="gate-empty-email"></b>, it shows up here.</p>
+      <button type="button" class="btn-ghost" data-gate-signout>Sign out</button>
+    </div>
+    <div data-gate="error" hidden><h1>Something went wrong</h1><p class="gate-sub" id="gate-err"></p></div>
+  </div>
+</div>
 
 <div class="modal" id="modal" hidden>
   <form class="sheet" id="sheet" autocomplete="off">
@@ -513,20 +591,47 @@ button { font: inherit; color: inherit; }
   }
   const HIRE_STACKS = [[['l-co', 'co1', 'co2', 'co3'], 22], [['l-job', 'j1', 'j2', 'j3', 'j4'], 54], [['l-pay', 'earn'], 22], [['l-up', 'up1', 'up2'], 22]];
 
-  // ---------- saved boards ----------
-  let store = { cur: '', boards: {} };
-  try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.boards) store = s; } catch (e) {}
-  if (!Object.keys(store.boards).length) {
-    try {
-      const old = JSON.parse(localStorage.getItem('vyra-board-v2') || 'null');
-      if (old && Array.isArray(old.items) && old.items.length) {
-        const id = nid();
-        store.boards[id] = { kind: 'client', name: old.shop || 'Client plan', data: { info: { shop: old.shop || '' }, items: old.items, links: old.links || [] }, view: old.view || null, updated: Date.now() };
-        store.cur = id;
-      }
-    } catch (e) {}
+  // ---------- canvases: saved in Vyra's Supabase, shared by email ----------
+  // The publishable key is meant to be on a web page; the database's access rules decide who sees what.
+  const SB_URL = 'https://yjfoyalfrmyppuospnsf.supabase.co';
+  const SB_KEY = 'sb_publishable_N0egUN-jEPXhP8bhlScCDA_X2OiUAgQ';
+  const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+  let sb = null, me = { id: '', email: '' }, staff = false;
+  let store = { cur: '', boards: {} };   // boards[id] = { kind, name, data, view, updated, mine, loaded }
+  const persist = () => { try { localStorage.setItem('vyra-canvas-cur', store.cur || ''); } catch (e) {} };
+  const uuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  const canEdit = () => { const b = store.boards[store.cur]; return !!(b && b.mine); };
+
+  // Changes go to Supabase a moment after they happen, one write at a time.
+  let saveTimer = 0, saving = Promise.resolve();
+  const dirty = new Set();
+  function setSaveState(t) { const e = document.getElementById('savest'); if (e) e.textContent = t; }
+  function queueSave(id) {
+    const b = store.boards[id]; if (!b || !b.mine || !sb) return;
+    dirty.add(id); setSaveState('Saving…');
+    clearTimeout(saveTimer); saveTimer = setTimeout(flushSaves, 700);
   }
-  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} };
+  function flushSaves() {
+    clearTimeout(saveTimer);
+    const ids = [...dirty]; dirty.clear();
+    if (!ids.length || !sb) return saving;
+    saving = saving.then(async () => {
+      for (const id of ids) {
+        const b = store.boards[id]; if (!b || !b.mine) continue;
+        const row = { name: b.name || 'Untitled canvas', kind: b.kind, data: b.data || {}, view: b.view || null };
+        let error = null;
+        try {
+          if (b.isNew) { ({ error } = await sb.from('plan_boards').insert({ id, ...row })); if (!error) b.isNew = false; }
+          else { ({ error } = await sb.from('plan_boards').update(row).eq('id', id)); }
+        } catch (e) { error = e; }
+        if (error) { dirty.add(id); setSaveState('Not saved yet · retrying'); clearTimeout(saveTimer); saveTimer = setTimeout(flushSaves, 4000); return; }
+      }
+      if (!dirty.size) setSaveState('Saved');
+    });
+    return saving;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
+  addEventListener('pagehide', () => { flushSaves(); });
 
   let state = { info: {}, items: [], links: [] }, kind = 'client';
   let view = { x: 0, y: 0, z: 1 }, selItems = new Set(), selLink = null, tool = 'select', arrowFrom = null, spaceDown = false;
@@ -538,13 +643,15 @@ button { font: inherit; color: inherit; }
     const i = state.info || {};
     if (kind === 'client') return (i.shop || '').trim() || 'Client plan';
     if (kind === 'hire') return (i.name || '').trim() ? `Hire: ${i.name.trim()}` : 'Cold caller hire';
-    return 'Blank board';
+    const b = store.boards[store.cur];
+    return (b && b.title) || 'Blank canvas';
   }
   function save() {
     const b = store.boards[store.cur]; if (!b) return;
     b.data = { info: state.info || {}, items: state.items, links: state.links };
     b.view = { ...view }; b.updated = Date.now(); b.name = boardName();
-    persist(); $('bname').textContent = b.name;
+    $('bname').textContent = b.name;
+    if (b.mine) queueSave(store.cur);
   }
   let hist = [], hi = -1;
   const snap = () => JSON.stringify({ info: state.info, items: state.items, links: state.links });
@@ -554,8 +661,13 @@ button { font: inherit; color: inherit; }
   const redo = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } };
 
   function updateChrome() {
+    const ro = !canEdit();
+    document.body.classList.toggle('ro', ro);
+    $('robadge').hidden = !ro;
+    $('sharebtn').hidden = ro;
+    $('newbtn').hidden = !staff;
     $('bname').textContent = boardName();
-    $('infobtn').hidden = kind === 'blank';
+    $('infobtn').hidden = ro || kind === 'blank';
     $('infolbl').textContent = kind === 'hire' ? 'Hire info' : 'Client info';
     $('lib-client').hidden = kind === 'hire';
     $('value').hidden = kind !== 'client';
@@ -569,26 +681,87 @@ button { font: inherit; color: inherit; }
     state = { info: d.info || {}, items: d.items || [], links: d.links || [] };
     selItems = new Set(); selLink = null; arrowFrom = null; hist = [snap()]; hi = 0;
     render(); updateChrome();
-    if (!fresh) { if (b.view && isFinite(b.view.z)) { view = { ...b.view }; applyView(); } else fit(false); }
+    if (!fresh) { if (b.mine && b.view && isFinite(b.view.z)) { view = { ...b.view }; applyView(); } else fit(false); }
     try { const u = new URL(location.href); u.search = '?board=' + id; history.replaceState(null, '', u.toString()); } catch (e) {}
-    persist();
+    persist(); watchShared();
+  }
+  async function openBoard(id) {
+    const b = store.boards[id]; if (!b) return false;
+    if (!b.loaded) {
+      setSaveState('Loading…');
+      const { data, error } = await sb.from('plan_boards').select('data, view, name, kind, updated_at').eq('id', id).maybeSingle();
+      if (error || !data) { setSaveState('Couldn’t open it'); return false; }
+      Object.assign(b, { data: data.data || {}, view: data.view, name: data.name, kind: data.kind, updated: Date.parse(data.updated_at) || Date.now(), remoteAt: Date.parse(data.updated_at) || 0, loaded: true });
+      setSaveState(b.mine ? 'Saved' : '');
+    }
+    loadBoard(id);
+    return true;
+  }
+  // People viewing a shared canvas see the owner's changes within a few seconds.
+  let watchTimer = 0;
+  function watchShared() {
+    clearInterval(watchTimer);
+    const id = store.cur, b = store.boards[id]; if (!b || b.mine || !sb) return;
+    watchTimer = setInterval(async () => {
+      if (store.cur !== id || document.visibilityState === 'hidden' || drag) return;
+      const { data } = await sb.from('plan_boards').select('updated_at').eq('id', id).maybeSingle();
+      const t = data ? Date.parse(data.updated_at) || 0 : 0;
+      if (!t || t <= (b.remoteAt || 0)) return;
+      const { data: full } = await sb.from('plan_boards').select('data, name, kind, updated_at').eq('id', id).maybeSingle();
+      if (!full || store.cur !== id) return;
+      Object.assign(b, { data: full.data || {}, name: full.name, kind: full.kind, remoteAt: t, updated: t });
+      const d = JSON.parse(JSON.stringify(b.data));
+      state = { info: d.info || {}, items: d.items || [], links: d.links || [] }; kind = b.kind;
+      render(); updateChrome();
+    }, 5000);
   }
   function createBoard(k, info) {
-    const id = nid();
+    if (!staff) return null;
+    const id = uuid();
     const data = k === 'client' ? clientTemplate() : k === 'hire' ? hireTemplate() : { info: {}, items: [], links: [] };
-    store.boards[id] = { kind: k, name: '', data, view: null, updated: Date.now() };
+    store.boards[id] = { kind: k, name: '', data, view: null, updated: Date.now(), mine: true, loaded: true, isNew: true };
     loadBoard(id, true);
     if (k === 'client') { applyClient(info || {}); render(); restack(CLIENT_STACKS); }
     else if (k === 'hire') { applyHire({ ...HIRE_DEFAULTS, ...(info || {}) }); render(); restack(HIRE_STACKS); }
     hist = [snap()]; hi = 0; save(); updateChrome(); fit(false);
+    flushSaves();
     return id;
   }
-  function deleteBoard(id) {
-    delete store.boards[id];
-    if (id === store.cur) { const next = recent(); if (next) loadBoard(next); else createBoard('client', {}); }
-    persist();
+  async function deleteBoard(id) {
+    const b = store.boards[id]; if (!b || !b.mine) return;
+    delete store.boards[id]; dirty.delete(id);
+    if (!b.isNew) {
+      const { error } = await sb.from('plan_boards').delete().eq('id', id);
+      if (error) { store.boards[id] = b; setSaveState('Couldn’t delete it'); return; }
+    }
+    if (id === store.cur) { const next = recent(); if (next) await openBoard(next); else if (staff) createBoard('client', {}); else showGate('empty'); }
   }
-  function recent(k) { const e = Object.entries(store.boards).filter(([, b]) => !k || b.kind === k).sort((a, b) => b[1].updated - a[1].updated)[0]; return e ? e[0] : null; }
+  function recent(k) { const e = Object.entries(store.boards).filter(([, b]) => (!k || b.kind === k) && (!staff || b.mine)).sort((a, b) => b[1].updated - a[1].updated)[0]; return e ? e[0] : null; }
+  async function fetchIndex() {
+    const { data, error } = await sb.from('plan_boards').select('id, owner_id, name, kind, updated_at').order('updated_at', { ascending: false });
+    if (error) throw error;
+    for (const r of data) store.boards[r.id] = Object.assign(store.boards[r.id] || {}, { kind: r.kind, name: r.name, updated: Date.parse(r.updated_at) || 0, mine: r.owner_id === me.id });
+  }
+  // Canvases made before sign-in lived only in this browser. Move them into the account once.
+  async function migrateLocal() {
+    const flag = 'vyra-canvas-migrated-' + me.id;
+    try { if (localStorage.getItem(flag)) return null; } catch (e) { return null; }
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { local = null; }
+    const boards = local && local.boards ? Object.entries(local.boards) : [];
+    if (!boards.length) {
+      try { const old = JSON.parse(localStorage.getItem('vyra-board-v2') || 'null'); if (old && Array.isArray(old.items) && old.items.length) boards.push(['v2', { kind: 'client', name: old.shop || 'Client plan', data: { info: { shop: old.shop || '' }, items: old.items, links: old.links || [] }, view: old.view || null }]); } catch (e) {}
+    }
+    let curNew = null;
+    const rows = boards.map(([oldId, b]) => { const id = uuid(); if (local && oldId === local.cur) curNew = id; return { id, name: b.name || 'Untitled canvas', kind: ['client', 'hire', 'blank'].includes(b.kind) ? b.kind : 'blank', data: b.data || {}, view: b.view || null }; });
+    if (rows.length) {
+      const { error } = await sb.from('plan_boards').insert(rows);
+      if (error) return null;
+      for (const r of rows) store.boards[r.id] = { kind: r.kind, name: r.name, data: r.data, view: r.view, updated: Date.now(), mine: true, loaded: true };
+    }
+    try { localStorage.setItem(flag, '1'); } catch (e) {}
+    return curNew;
+  }
 
   // ---------- filling boards from the info forms ----------
   const num = (x) => {
@@ -838,6 +1011,7 @@ button { font: inherit; color: inherit; }
       world.appendChild(el); els.set(it.id, el);
       if (CALC.has(it.type)) compute(it, el);
     }
+    if (!canEdit()) world.querySelectorAll('[contenteditable="true"]').forEach((e) => e.setAttribute('contenteditable', 'false'));
     paintSel(); renderLinks(); updateLib(); updateValue();
   }
   function box(id) { const it = getItem(id), el = els.get(id); return it && el ? { x: it.x, y: it.y, w: el.offsetWidth, h: el.offsetHeight } : null; }
@@ -1130,6 +1304,12 @@ button { font: inherit; color: inherit; }
   vp.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button > 2) return;
     const t = e.target, ae = document.activeElement;
+    if (!canEdit() && !t.closest('[data-pull]')) {
+      // Shared canvases are view only: any drag moves around, pinch zooms.
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; drag = null; vp.classList.remove('panning'); return; }
+      e.preventDefault(); startPan(e); return;
+    }
     if (placing && (e.pointerType !== 'mouse' || e.button === 0)) {
       e.preventDefault(); const wp = toWorld(e.clientX, e.clientY), spec = placing; stopPlacing();
       addItem(spec.build(Math.round(wp.x), Math.round(wp.y)), spec.edit); return;
@@ -1304,32 +1484,163 @@ button { font: inherit; color: inherit; }
   });
   $('infobtn').addEventListener('click', () => openForm(kind === 'hire' ? 'hire' : 'client', 'edit'));
 
-  // ---------- boards menu ----------
-  const kindLabel = (k) => k === 'hire' ? 'Cold caller hire' : k === 'blank' ? 'Blank board' : 'Client plan';
+  // ---------- canvases menu (+ for a new one) ----------
+  const kindLabel = (k) => k === 'hire' ? 'Cold caller hire' : k === 'blank' ? 'Blank canvas' : 'Client plan';
   function ago(t) { const s = (Date.now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
+  let menuMode = 'list';
   function renderMenu() {
-    const list = Object.entries(store.boards).sort((a, b) => b[1].updated - a[1].updated);
-    menu.innerHTML = `<div class="mh">New</div>
-      <button type="button" data-new="client"><b>Client plan</b><small>Type his info and the board fills in</small></button>
-      <button type="button" data-new="hire"><b>Cold caller hire</b><small>The job and what they could make</small></button>
-      <button type="button" data-new="blank"><b>Blank board</b><small>Empty canvas</small></button>
-      ${list.length ? '<div class="mh">Your boards</div>' : ''}
-      ${list.map(([id, b]) => `<div class="bl${id === store.cur ? ' cur' : ''}"><button type="button" class="bo" data-open="${id}"><b>${esc(b.name || kindLabel(b.kind))}</b><small>${kindLabel(b.kind)} · ${ago(b.updated)}</small></button><button type="button" class="bd" data-delb="${id}" aria-label="Delete ${esc(b.name)}">×</button></div>`).join('')}`;
+    if (menuMode === 'new') {
+      menu.innerHTML = `<div class="mh">New canvas</div>
+        <button type="button" data-new="client"><b>Client plan</b><small>Type his info and the canvas fills in</small></button>
+        <button type="button" data-new="hire"><b>Cold caller hire</b><small>The job and what they could make</small></button>
+        <button type="button" data-new="blank"><b>Blank canvas</b><small>Start from nothing</small></button>`;
+      return;
+    }
+    const all = Object.entries(store.boards).sort((a, b) => b[1].updated - a[1].updated);
+    const mine = all.filter(([, b]) => b.mine), shared = all.filter(([, b]) => !b.mine);
+    const row = ([id, b]) => `<div class="bl${id === store.cur ? ' cur' : ''}"><button type="button" class="bo" data-open="${id}"><b>${esc(b.name || kindLabel(b.kind))}</b><small>${kindLabel(b.kind)} · ${ago(b.updated)}</small></button>${b.mine ? `<button type="button" class="bd" data-delb="${id}" aria-label="Delete ${esc(b.name)}">×</button>` : ''}</div>`;
+    menu.innerHTML = (mine.length ? '<div class="mh">Your canvases</div>' + mine.map(row).join('') : '')
+      + (shared.length ? '<div class="mh">Shared with you</div>' + shared.map(row).join('') : '')
+      + (!mine.length && !shared.length ? '<div class="mh">No canvases yet</div>' : '')
+      + `<div class="acct"><span>${esc(me.email)}</span><button type="button" data-signout>Sign out</button></div>`;
   }
   const closeMenu = () => { menu.hidden = true; $('boardsbtn').setAttribute('aria-expanded', 'false'); };
-  $('boardsbtn').addEventListener('click', (e) => { e.stopPropagation(); if (menu.hidden) { save(); renderMenu(); menu.hidden = false; $('boardsbtn').setAttribute('aria-expanded', 'true'); } else closeMenu(); });
-  menu.addEventListener('click', (e) => {
-    const n = e.target.closest('[data-new]'), o = e.target.closest('[data-open]'), d = e.target.closest('[data-delb]');
+  function openMenu(mode) { menuMode = mode; save(); renderMenu(); menu.hidden = false; $('boardsbtn').setAttribute('aria-expanded', String(mode === 'list')); }
+  $('boardsbtn').addEventListener('click', (e) => { e.stopPropagation(); if (!menu.hidden && menuMode === 'list') closeMenu(); else openMenu('list'); });
+  $('newbtn').addEventListener('click', (e) => { e.stopPropagation(); if (!menu.hidden && menuMode === 'new') closeMenu(); else openMenu('new'); });
+  menu.addEventListener('click', async (e) => {
+    const n = e.target.closest('[data-new]'), o = e.target.closest('[data-open]'), d = e.target.closest('[data-delb]'), so = e.target.closest('[data-signout]');
     if (n) { closeMenu(); if (n.dataset.new === 'blank') createBoard('blank', {}); else openForm(n.dataset.new, 'new'); return; }
-    if (o) { closeMenu(); if (o.dataset.open !== store.cur) { save(); loadBoard(o.dataset.open); } return; }
-    if (d) { if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Delete?'; return; } deleteBoard(d.dataset.delb); renderMenu(); }
+    if (o) { closeMenu(); if (o.dataset.open !== store.cur) { save(); flushSaves(); await openBoard(o.dataset.open); } return; }
+    if (d) { if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Delete?'; return; } await deleteBoard(d.dataset.delb); renderMenu(); return; }
+    if (so) { closeMenu(); await flushSaves(); try { await sb.auth.signOut(); } catch (x) {} location.replace('/plan/'); }
   });
-  document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('#menu, #boardsbtn')) closeMenu(); });
+  document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('#menu, #boardsbtn, #newbtn')) closeMenu(); });
+
+  // ---------- share window ----------
+  async function openShare() {
+    if (!canEdit()) return;
+    closeMenu(); $('share').hidden = false; $('share-msg').textContent = ''; $('share-email').value = '';
+    $('share-list').innerHTML = '<p class="share-empty">Loading…</p>';
+    save(); await flushSaves();
+    await refreshShares(); setTimeout(() => $('share-email').focus(), 30);
+  }
+  async function refreshShares() {
+    const { data, error } = await sb.from('plan_board_shares').select('email, created_at').eq('board_id', store.cur).order('created_at');
+    const list = $('share-list');
+    if (error) { list.innerHTML = '<p class="share-empty">Couldn’t load who has access. Close this and try again.</p>'; return; }
+    list.innerHTML = data.length ? data.map((r) => `<div class="share-row"><span>${esc(r.email)}</span><button type="button" data-unshare="${esc(r.email)}">Remove</button></div>`).join('') : '<p class="share-empty">Only you can see this canvas right now.</p>';
+  }
+  $('share-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('share-email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('share-msg').textContent = 'Type their full email address.'; return; }
+    const btn = $('share-btn'); btn.disabled = true; btn.textContent = 'Adding…'; $('share-msg').textContent = '';
+    await flushSaves();
+    let msg = '';
+    try {
+      const { data, error } = await sb.functions.invoke('plan-share', { body: { board_id: store.cur, email } });
+      if (error) { try { const j = await error.context.json(); msg = j.error || error.message; } catch (x) { msg = error.message || 'Couldn’t share it.'; } }
+      else if (data && data.error) msg = data.error;
+    } catch (x) { msg = 'Couldn’t share it. Check your connection and try again.'; }
+    btn.disabled = false; btn.textContent = 'Give access';
+    if (msg) { $('share-msg').textContent = msg; return; }
+    $('share-email').value = ''; $('share-msg').textContent = `${email} can open it now. Send them the link.`; refreshShares();
+  });
+  $('share-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-unshare]'); if (!b) return;
+    if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Remove?'; return; }
+    const { error } = await sb.from('plan_board_shares').delete().eq('board_id', store.cur).eq('email', b.dataset.unshare);
+    if (error) { $('share-msg').textContent = 'Couldn’t remove them. Try again.'; return; }
+    $('share-msg').textContent = `${b.dataset.unshare} can’t open it anymore.`; refreshShares();
+  });
+  $('share-copy').addEventListener('click', async () => {
+    const link = location.origin + '/plan/?board=' + store.cur;
+    try { await navigator.clipboard.writeText(link); $('share-msg').textContent = 'Link copied. Send it to them.'; } catch (x) { $('share-msg').textContent = link; }
+  });
+  $('share-done').addEventListener('click', () => { $('share').hidden = true; });
+  $('share').addEventListener('pointerdown', (e) => { if (e.target === $('share')) $('share').hidden = true; });
+  $('sharebtn').addEventListener('click', openShare);
+
+  // ---------- sign-in ----------
+  function showGate(mode, msg) {
+    const g = $('gate'); g.hidden = false;
+    for (const el of g.querySelectorAll('[data-gate]')) el.hidden = el.dataset.gate !== mode;
+    if (mode === 'error') $('gate-err').textContent = msg || 'Refresh to try again.';
+    if (mode === 'noaccess') $('gate-noacc-email').textContent = me.email;
+    if (mode === 'empty') $('gate-empty-email').textContent = me.email;
+  }
+  const hideGate = () => { $('gate').hidden = true; };
+  function gateError(error) {
+    const t = String((error && error.message) || '').toLowerCase();
+    if ((error && error.status === 429) || t.includes('security purposes') || t.includes('rate limit')) return 'A link was just sent. Wait a minute, then try again.';
+    if (t.includes('signup') || t.includes('not allowed') || t.includes('not found') || (error && (error.status === 422 || error.status === 400))) return 'That email doesn’t have access yet. Ask Vyra to share the canvas with it.';
+    return 'We couldn’t send the link. Try again in a minute.';
+  }
+  $('gate-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('gate-email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('gate-msg').textContent = 'Type your full email address.'; return; }
+    const btn = $('gate-btn'); btn.disabled = true; btn.textContent = 'Sending…'; $('gate-msg').textContent = '';
+    // The sign-in email opens /dashboard/, which sends people who started here back to this canvas.
+    try { localStorage.setItem('vyra-after-login', JSON.stringify({ to: '/plan/' + location.search, at: Date.now() })); } catch (x) {}
+    let error = null;
+    try { ({ error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/dashboard/' } })); } catch (x) { error = x; }
+    btn.disabled = false; btn.textContent = 'Email me a sign-in link';
+    if (error) { $('gate-msg').textContent = gateError(error); return; }
+    $('gate-to').textContent = email; showGate('sent');
+  });
+  $('gate-again').addEventListener('click', () => { showGate('login'); $('gate-email').focus(); });
+  $('gate').addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-gate-signout]')) return;
+    try { await sb.auth.signOut(); } catch (x) {}
+    location.replace('/plan/' + location.search);
+  });
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (window.supabase && window.supabase.createClient) return resolve();
+      const el = document.createElement('script'); el.src = src; el.async = true;
+      el.onload = () => resolve(); el.onerror = () => reject(new Error('load failed')); document.head.appendChild(el);
+    });
+  }
+  async function boot() {
+    showGate('loading');
+    try { await loadScript(SUPABASE_JS); } catch (e) { showGate('error', 'Couldn’t load. Check your connection, then refresh.'); return; }
+    sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('token_hash')) {
+      try { await sb.auth.verifyOtp({ token_hash: qp.get('token_hash'), type: qp.get('type') === 'magiclink' ? 'magiclink' : 'email' }); } catch (e) {}
+      qp.delete('token_hash'); qp.delete('type');
+      try { history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp : '')); } catch (e) {}
+    }
+    let session = null;
+    try { ({ data: { session } } = await sb.auth.getSession()); } catch (e) { session = null; }
+    if (!session) { showGate('login'); setTimeout(() => $('gate-email').focus(), 60); return; }
+    me = { id: session.user.id, email: String(session.user.email || '').toLowerCase() };
+    sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') location.replace('/plan/'); });
+    try {
+      const { data: isStaff } = await sb.rpc('plan_is_staff'); staff = isStaff === true;
+      await fetchIndex();
+      const movedCur = staff ? await migrateLocal() : null;
+      hideGate();
+      await start(movedCur);
+    } catch (e) {
+      showGate('error', 'Couldn’t load your canvases. Refresh to try again.');
+    }
+  }
 
   // ---------- keyboard ----------
   document.addEventListener('keydown', (e) => {
     const ae = document.activeElement;
     if (!$('modal').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeForm(); } return; }
+    if (!$('share').hidden) { if (e.key === 'Escape') { e.preventDefault(); $('share').hidden = true; } return; }
+    if (!$('gate').hidden) return;
+    if (!canEdit()) {
+      if (ae && (ae.tagName === 'INPUT' || ae.isContentEditable)) return;
+      const k = e.key.toLowerCase(), c = { x: innerWidth / 2, y: innerHeight / 2 };
+      if (k === 'f') fit(true); else if (k === '=' || k === '+') zoomTo(c.x, c.y, view.z * 1.2); else if (k === '-' || k === '_') zoomTo(c.x, c.y, view.z / 1.2);
+      return;
+    }
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
     if (ae && ae.isContentEditable) {
       if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && !ae.closest('.sticky, .box'))) { e.preventDefault(); ae.blur(); }
@@ -1366,21 +1677,25 @@ button { font: inherit; color: inherit; }
   addEventListener('resize', () => applyView());
 
   // ---------- start ----------
-  function start() {
+  async function start(movedCur) {
     const qp = new URLSearchParams(location.search);
     const qb = qp.get('board'), qs = (qp.get('shop') || '').trim().slice(0, 60), pre = qp.get('preset');
-    if (qb && store.boards[qb]) return loadBoard(qb);
-    if (qs && !/[{}<>]/.test(qs)) {
-      const f = Object.entries(store.boards).find(([, b]) => b.kind === 'client' && (((b.data || {}).info || {}).shop || '').toLowerCase() === qs.toLowerCase());
-      return f ? loadBoard(f[0]) : createBoard('client', { shop: qs });
+    if (qb) { if (store.boards[qb] && await openBoard(qb)) return; showGate('noaccess'); return; }
+    if (staff && qs && !/[{}<>]/.test(qs)) {
+      const f = Object.entries(store.boards).find(([, b]) => b.mine && b.kind === 'client' && (b.name || '').toLowerCase() === qs.toLowerCase());
+      if (f && await openBoard(f[0])) return;
+      createBoard('client', { shop: qs }); return;
     }
-    if (pre === 'hire') { const r = recent('hire'); return r ? loadBoard(r) : createBoard('hire', {}); }
-    if (pre === 'client') { if (store.cur && store.boards[store.cur]) loadBoard(store.cur); else createBoard('client', {}); return openForm('client', 'new'); }
-    if (store.cur && store.boards[store.cur]) return loadBoard(store.cur);
-    const r = recent(); return r ? loadBoard(r) : createBoard('client', {});
+    if (staff && pre === 'hire') { const r = recent('hire'); if (r && await openBoard(r)) return; createBoard('hire', {}); return; }
+    if (staff && pre === 'client') { const r = recent(); if (!(r && await openBoard(r))) createBoard('client', {}); openForm('client', 'new'); return; }
+    let last = ''; try { last = localStorage.getItem('vyra-canvas-cur') || ''; } catch (e) {}
+    const pick = (movedCur && store.boards[movedCur] ? movedCur : '') || (store.boards[last] ? last : '') || recent();
+    if (pick && await openBoard(pick)) return;
+    if (staff) { createBoard('client', {}); return; }
+    showGate('empty');
   }
   const fontsReady = document.fonts ? Promise.all(['400 15px Geist', '600 15px Geist', '400 15px "Geist Mono"'].map((f) => document.fonts.load(f).catch(() => {}))) : Promise.resolve();
-  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))]).then(start, start);
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))]).then(boot, boot);
 })();
 </script>
 </body>

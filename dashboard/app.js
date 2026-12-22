@@ -100,6 +100,9 @@
     const { data: clients, error } = await sb.from('clients').select('id, name, trade, start_date, retainer').order('name');
     if (error) throw error;
     if (!clients.length) {
+      // People who only have plan canvases shared with them (no dashboard numbers) go to their canvases
+      const { data: canvases } = await sb.from('plan_boards').select('id').limit(1);
+      if (canvases && canvases.length) { location.replace('/plan/'); return; }
       message('Your dashboard is almost ready', 'You’re logged in as ' + session.user.email + ', but your numbers aren’t connected yet. We’ll let you know as soon as they are.');
       return;
     }
@@ -193,6 +196,18 @@
     }
 
     sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') location.replace(location.pathname); });
+
+    // Sign-ins started on a plan canvas (vyracreate.com/plan) come back through this page, because the
+    // login email always opens the dashboard. Send them back to the canvas they were on.
+    if (data.session) {
+      let back = null;
+      try { back = JSON.parse(localStorage.getItem('vyra-after-login') || 'null'); } catch (e) { back = null; }
+      if (back && typeof back.to === 'string' && /^\/plan\//.test(back.to) && Date.now() - (back.at || 0) < 2 * 3600e3) {
+        try { localStorage.removeItem('vyra-after-login'); } catch (e) { /* nothing to tidy */ }
+        location.replace(back.to);
+        return;
+      }
+    }
     if (!data.session) {
       showLogin(badLink ? 'That login link expired or was already used. Type your email and we’ll send a new one.' : '');
       return;

@@ -63,6 +63,15 @@ Still to build:
 1. **Appointments and jobs (GoHighLevel):** pull appointments booked and deals marked won, with each deal's amount and contact ID, so repeat jobs from one customer add up for lifetime value.
 2. **Retainer payments:** from Stripe, or added by hand.
 
+## Plan canvases (vyracreate.com/plan)
+
+A Miro-style canvas for sales calls and hiring. Everyone signs in with the same Vyra login as the dashboard (an emailed link, no password).
+
+- **Who can do what:** Vyra staff (the emails in `plan_staff`) create canvases with the + button and own them. On a canvas, **Share** gives one email view-only access. Only those emails can open it, and only after signing in. Everything is enforced by the access rules in `supabase/plan-canvases.sql`, not just the page.
+- **Sharing:** goes through the `plan-share` Edge Function, which gives the email a login first (new sign-ups are off) and then adds the share. No email is sent; send them the link from Share > Copy link.
+- **Signing in:** the login email always opens `/dashboard/`. The dashboard sends people who started on a canvas back to it, and sends people who only have canvases (no dashboard numbers) to `/plan/`.
+- **Saving:** canvases save to Supabase a moment after each change. People viewing a shared canvas see the owner's changes within a few seconds.
+
 ## Before you launch
 
 1. **Swap in real work.** Everything in `assets/work` is a stand-in. The Results section has three niches (E-com brands, Dropshipping, Real estate). Each has a banner image (`banner-*.jpg`), a before/after pair, 2 photos, 4 videos (plus their `-poster.jpg` first frames) and 3 ad result cards. Keep the same file names, or update the names in `index.html`. Photos are 4:5, videos are vertical 9:16 MP4. To add a niche, copy one banner button and its panel, and give both a new matching id (`tab-…` / `panel-…`).
