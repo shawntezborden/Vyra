@@ -150,6 +150,15 @@ button { font: inherit; color: inherit; }
 .tl div:last-child { background: #17171B; color: #fff; border-color: #17171B; }
 .tl div:last-child small { color: #A9ACB2; }
 
+/* click-to-place */
+#ghost { position: fixed; z-index: 30; pointer-events: none; border: 2px dashed var(--ink); border-radius: 16px; background: rgba(255,255,255,.72); display: flex; align-items: center; justify-content: center; color: var(--ink); font-weight: 600; text-align: center; padding: 8px; line-height: 1.2; }
+#ghost[hidden], #placehint[hidden] { display: none; }
+#placehint { position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; pointer-events: none; white-space: nowrap; }
+#vp.placing, #vp.placing .item { cursor: crosshair; }
+.li.arm, .adds button.arm { box-shadow: 0 0 0 2px var(--ink); }
+.lib .cat { margin: 18px 4px 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+.lib .cat + h3 { margin-top: 6px; }
+
 /* floating UI */
 .ui { position: fixed; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -26px rgba(17,17,19,.4); }
 .pill { top: 14px; left: 14px; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px; }
@@ -254,14 +263,19 @@ button { font: inherit; color: inherit; }
     <button type="button" class="a-ink" data-addnote="ink" title="Dark sticky">Sticky</button>
     <button type="button" class="a-text" data-addtext="1" title="Text">T</button>
   </div>
+  <div class="cat">For HVAC owners</div>
   <h3>Elements</h3>
-  <div id="lib-elements"></div>
+  <div id="lib-owner"></div>
   <div id="lib-client">
     <h3>Problems</h3>
     <div id="lib-problems"></div>
     <h3>Bonuses</h3>
     <div id="lib-bonuses"></div>
   </div>
+  <div class="cat">For your sales team</div>
+  <div id="lib-team"></div>
+  <div class="cat">Any board</div>
+  <div id="lib-any"></div>
 </div>
 
 <div class="ui acts">
@@ -291,6 +305,8 @@ button { font: inherit; color: inherit; }
   <button type="button" id="seldup" title="Duplicate (⌘D)"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></svg>Duplicate</button>
   <button type="button" id="seldel" class="danger" title="Delete"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>Delete</button>
 </div>
+<div id="ghost" hidden></div>
+<div id="placehint" hidden>Click where you want it · Esc to cancel</div>
 <div class="hint" id="hint">Drag to select · Scroll, right-drag or space + drag to move · Double-click for a sticky</div>
 
 <div class="modal" id="modal" hidden>
@@ -335,15 +351,23 @@ button { font: inherit; color: inherit; }
   const COL = { goal: -1080, found: -540, audit: 0, install: 540, manage: 1080, worth: 1620 };
   const EDITABLE = new Set(['sticky', 'text', 'title', 'label', 'box']);
   const CALC = new Set(['audit', 'gain', 'gap', 'earn']);
+  // Library elements: [name, what it is, section]
   const ELEMENTS = {
-    audit: ['Sales audit', 'Leads to jobs sold, with every drop-off'],
-    gain: ['Close rate gain', 'What a higher close rate is worth'],
-    gap: ['Gap to $1M', 'What it takes to get there'],
-    earn: ['Caller earnings', 'What a cold caller could make'],
-    timeline: ['Timeline', 'Day 1 to month 6'],
-    stat: ['Big number', 'One number and a line'],
-    box: ['Text card', 'A heading and a few lines'],
+    audit: ['Sales audit', 'Leads to jobs sold, with every drop-off', 'owner'],
+    gain: ['Close rate gain', 'What a higher close rate is worth', 'owner'],
+    gap: ['Gap to $1M', 'What it takes to get there', 'owner'],
+    timeline: ['Timeline', 'Day 1 to month 6', 'owner'],
+    earn: ['Caller earnings', 'What a cold caller could make', 'team'],
+    jobsteps: ['The job', 'Dial, earn 30 seconds, book, log', 'team'],
+    path: ['Where it leads', 'Setter, then closer, then sales manager', 'team'],
+    stat: ['Big number', 'One number and a line', 'any'],
+    box: ['Text card', 'A heading and a few lines', 'any'],
   };
+  const PRESET_TEXT = {
+    jobsteps: 'The job\n1. Dial shops from our list with the dialer inside GoHighLevel.\n2. Open with the script and earn 30 seconds.\n3. Book interested owners for a free sales audit.\n4. Log every call in GoHighLevel so follow-ups happen on time.',
+    path: 'Where it leads\nSetter, then closer, then sales manager. The best callers move up as Vyra grows.',
+  };
+  const EST_H = { audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
   const STORE = 'vyra-boards-v1';
   // Sales audit: "count" = he gives how many a month; "pct" = he gives the rate at each step.
   const AUDIT_DEFS = {
@@ -808,7 +832,7 @@ button { font: inherit; color: inherit; }
     vp.style.backgroundSize = `${g}px ${g}px`;
     vp.style.backgroundPosition = `${view.x}px ${view.y}px`;
     $('zpct').textContent = Math.round(view.z * 100) + '%';
-    placeSelUI();
+    placeSelUI(); sizeGhost();
   }
   let vt; const saveView = () => { clearTimeout(vt); vt = setTimeout(save, 250); };
   function zoomTo(sx, sy, z) {
@@ -866,6 +890,36 @@ button { font: inherit; color: inherit; }
   function centerPoint() { const L = libOpen() ? 368 : 70; return toWorld(L + (innerWidth - L) / 2, innerHeight / 2); }
   function addNote(color, at) { const p = at || centerPoint(); const [x, y] = at ? [Math.round(p.x - 110), Math.round(p.y - 70)] : freeSpot(Math.round(p.x - 110), Math.round(p.y - 70)); addItem({ id: nid(), type: 'sticky', color, x, y, w: 220, text: '' }, true); }
   function addText(at) { const p = at || centerPoint(); addItem({ id: nid(), type: 'text', x: Math.round(p.x - 20), y: Math.round(p.y - 20), text: '' }, true); }
+  let placing = null;
+  function startPlacing(spec, btn, e) {
+    stopPlacing();
+    placing = { ...spec, btn }; if (btn) btn.classList.add('arm');
+    vp.classList.add('placing');
+    const gh = $('ghost'); gh.textContent = spec.label; gh.hidden = false; sizeGhost();
+    if (e) { gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px'; }
+    $('placehint').hidden = false; hideHint();
+  }
+  function stopPlacing() {
+    if (!placing) return;
+    if (placing.btn) placing.btn.classList.remove('arm');
+    placing = null; vp.classList.remove('placing'); $('ghost').hidden = true; $('placehint').hidden = true;
+  }
+  function sizeGhost() {
+    if (!placing) return; const gh = $('ghost');
+    gh.style.width = placing.w * view.z + 'px'; gh.style.height = (EST_H[placing.key] || EST_H[placing.type] || 120) * view.z + 'px';
+    gh.style.fontSize = Math.max(11, Math.min(18, 17 * view.z)) + 'px';
+  }
+  document.addEventListener('pointermove', (e) => { if (!placing) return; const gh = $('ghost'); gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px'; });
+  function elementSpec(k) {
+    const w = k === 'timeline' ? 800 : k === 'stat' ? 320 : (k === 'box' || k === 'jobsteps' || k === 'path') ? 380 : 470;
+    if (PRESET_TEXT[k]) return { key: k, type: 'box', w, label: ELEMENTS[k][0], build: (x, y) => ({ id: nid(), type: 'box', x, y, w, text: PRESET_TEXT[k] }) };
+    return { key: k, type: k, w, label: ELEMENTS[k][0], edit: k === 'box', build: (x, y) => ({ id: nid(), type: k, x, y, w, vals: k === 'audit' ? { mode: 'count' } : {}, text: '' }) };
+  }
+  const problemSpec = (ref) => ({ key: 'problem', type: 'problem', w: 380, label: CAT.problem[ref].name, build: (x, y) => ({ id: nid(), type: 'problem', ref, x, y, w: 380 }) });
+  const bonusSpec = (ref) => ({ key: 'bonus', type: 'bonus', w: 380, label: CAT.bonus[ref].name, build: (x, y) => ({ id: nid(), type: 'bonus', ref, x, y, w: 380 }) });
+  const noteSpec = (color) => ({ key: 'sticky', type: 'sticky', w: 220, label: 'Sticky note', edit: true, build: (x, y) => ({ id: nid(), type: 'sticky', color, x, y, w: 220, text: '' }) });
+  const textSpec = () => ({ key: 'text', type: 'text', w: 260, label: 'Text', edit: true, build: (x, y) => ({ id: nid(), type: 'text', x, y, text: '' }) });
+  function focusItem(id) { select({ kind: 'item', id }); flash(id); ensureVisible(id); }
   function addElement(k) {
     const w = k === 'timeline' ? 800 : k === 'stat' ? 320 : k === 'box' ? 380 : 470;
     let x, y;
@@ -894,7 +948,7 @@ button { font: inherit; color: inherit; }
   }
 
   // ---------- library ----------
-  $('lib-elements').innerHTML = Object.entries(ELEMENTS).map(([k, [n, sub]]) => `<button type="button" class="li" data-el="${k}"><span class="ln">${n}</span><span class="ls">${sub}</span></button>`).join('');
+  for (const sec of ['owner', 'team', 'any']) $('lib-' + sec).innerHTML = Object.entries(ELEMENTS).filter(([, e]) => e[2] === sec).map(([k, [n, sub]]) => `<button type="button" class="li" data-el="${k}"><span class="ln">${n}</span><span class="ls">${sub}</span></button>`).join('');
   $('lib-problems').innerHTML = Object.entries(CAT.problem).map(([k, p]) => `<button type="button" class="li" data-prob="${k}"><span class="ln">${p.name}</span><span class="ls">${p.big} ${p.vs}</span></button>`).join('');
   $('lib-bonuses').innerHTML = Object.entries(CAT.bonus).map(([k, b]) => `<button type="button" class="li" data-bonus="${k}"><span class="ln">${b.name}</span><span class="ls">${b.text.split('.')[0]}. <span class="lv">${money(b.value)}</span></span></button>`).join('');
   function updateLib() {
@@ -907,9 +961,16 @@ button { font: inherit; color: inherit; }
     $('value').textContent = 'Value ' + money(CORE_VALUE + extra);
   }
   $('lib').addEventListener('click', (e) => {
-    const x = e.target.closest('[data-el]'); if (x) { addElement(x.dataset.el); return; }
-    const p = e.target.closest('[data-prob]'), b = e.target.closest('[data-bonus]'), n = e.target.closest('[data-addnote]'), t = e.target.closest('[data-addtext]');
-    if (p) addProblem(p.dataset.prob); else if (b) addBonus(b.dataset.bonus); else if (n) addNote(n.dataset.addnote); else if (t) addText();
+    const x = e.target.closest('[data-el]'), p = e.target.closest('[data-prob]'), b = e.target.closest('[data-bonus]'), n = e.target.closest('[data-addnote]'), t = e.target.closest('[data-addtext]');
+    const btn = x || p || b || n || t; if (!btn) return;
+    if (placing && placing.btn === btn) { stopPlacing(); return; }
+    let spec = null;
+    if (x) spec = elementSpec(x.dataset.el);
+    else if (p) { const ex = state.items.find((i) => i.type === 'problem' && i.ref === p.dataset.prob); if (ex) { stopPlacing(); focusItem(ex.id); return; } spec = problemSpec(p.dataset.prob); }
+    else if (b) { const ex = state.items.find((i) => i.type === 'bonus' && i.ref === b.dataset.bonus); if (ex) { stopPlacing(); focusItem(ex.id); return; } spec = bonusSpec(b.dataset.bonus); }
+    else if (n) spec = noteSpec(n.dataset.addnote);
+    else if (t) spec = textSpec();
+    startPlacing(spec, btn, e);
   });
   const setLib = (open) => { $('lib').hidden = !open; $('libbtn').setAttribute('aria-pressed', String(open)); };
   $('libbtn').addEventListener('click', () => setLib($('lib').hidden));
@@ -917,6 +978,7 @@ button { font: inherit; color: inherit; }
 
   // ---------- tools ----------
   function setTool(t) {
+    stopPlacing();
     tool = t; if (t !== 'arrow') arrowFrom = null;
     document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
     vp.className = 'tool-' + t; paintSel();
@@ -928,6 +990,10 @@ button { font: inherit; color: inherit; }
   vp.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button > 2) return;
     const t = e.target, ae = document.activeElement;
+    if (placing && (e.pointerType !== 'mouse' || e.button === 0)) {
+      e.preventDefault(); const wp = toWorld(e.clientX, e.clientY), spec = placing; stopPlacing();
+      addItem(spec.build(Math.round(wp.x), Math.round(wp.y)), spec.edit); return;
+    }
     if (t.closest('[contenteditable="true"]')) return;
     if (ae && ae.isContentEditable) ae.blur();
     if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]')) return;
@@ -1018,7 +1084,7 @@ button { font: inherit; color: inherit; }
     const md = e.target.closest('[data-mode]');
     if (md) { const el = md.closest('.item'), it = el && getItem(el.dataset.id); if (it && auditMode(it) !== md.dataset.mode) { const before = heights(); it.vals = { ...(it.vals || {}), mode: md.dataset.mode }; render(); reflow(before); renderLinks(); commit(); } return; }
     const d = e.target.closest('[data-del]'); if (d) { removeItem(d.dataset.del); return; }
-    const f = e.target.closest('[data-fix]'); if (f && !f.disabled) addBonus(f.dataset.fix);
+    const f = e.target.closest('[data-fix]'); if (f && !f.disabled) { const ex = state.items.find((i) => i.type === 'bonus' && i.ref === f.dataset.fix); if (ex) focusItem(ex.id); else startPlacing(bonusSpec(f.dataset.fix), null, e); }
   });
   world.addEventListener('input', (e) => {
     const f = e.target.closest('[data-k]'); if (!f) return;
@@ -1107,7 +1173,7 @@ button { font: inherit; color: inherit; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSel(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g') { e.preventDefault(); e.shiftKey ? ungroupSel() : groupSel(); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') { if (selItems.size) { e.preventDefault(); removeSelected(); } else if (selLink) { e.preventDefault(); removeLink(selLink); } return; }
-    if (e.key === 'Escape') { setTool('select'); select(null); closeMenu(); return; }
+    if (e.key === 'Escape') { if (placing) { stopPlacing(); return; } setTool('select'); select(null); closeMenu(); return; }
     if (e.key === ' ') { if (!spaceDown) { spaceDown = true; vp.classList.add('hand'); } e.preventDefault(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Enter' && selItems.size === 1) { const only = [...selItems][0]; if (EDITABLE.has((getItem(only) || {}).type)) { e.preventDefault(); startEdit(only); return; } }
