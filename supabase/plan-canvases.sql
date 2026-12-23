@@ -87,3 +87,30 @@ create or replace function public.plan_touch() returns trigger
 drop trigger if exists plan_boards_touch on public.plan_boards;
 create trigger plan_boards_touch before update on public.plan_boards
   for each row execute function public.plan_touch();
+
+-- ---------- Dec 23 2026: shares can be view only or can edit (migration plan_share_can_edit) ----------
+alter table public.plan_board_shares add column if not exists can_edit boolean not null default false;
+create or replace function private.plan_can_edit(b uuid) returns boolean
+  language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.plan_board_shares s
+                 where s.board_id = b and s.can_edit
+                   and s.email = lower(coalesce((select auth.jwt()) ->> 'email', '')))
+$$;
+revoke execute on function private.plan_can_edit(uuid) from public, anon;
+grant execute on function private.plan_can_edit(uuid) to authenticated;
+-- The owner, or someone it's shared with as an editor, can change what's on a canvas. Only the owner deletes or shares.
+drop policy if exists "plan boards: owner edits" on public.plan_boards;
+create policy "plan boards: owner or editor edits" on public.plan_boards
+  for update to authenticated
+  using (owner_id = (select auth.uid()) or private.plan_can_edit(id))
+  with check (owner_id = (select auth.uid()) or private.plan_can_edit(id));
+-- Nobody can change who owns a canvas through the API.
+revoke update on public.plan_boards from authenticated;
+grant update (name, kind, data, view) on public.plan_boards to authenticated;
+-- The owner can switch a share between view only and can edit.
+create policy "plan shares: owner changes" on public.plan_board_shares
+  for update to authenticated using (private.plan_owns(board_id)) with check (private.plan_owns(board_id));
+grant update (board_id, email, can_edit) on public.plan_board_shares to authenticated;
+revoke truncate, trigger, references on public.plan_boards, public.plan_board_shares from authenticated;
+-- The page saves with a check on updated_at, so two editors never overwrite each other: if someone else
+-- saved first, it pulls their version, merges card by card, and saves again.

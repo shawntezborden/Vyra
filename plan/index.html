@@ -293,7 +293,10 @@ button { font: inherit; color: inherit; }
 .gate .btn-dark { height: 46px; }
 .gate .btn-ghost { margin-top: 18px; }
 .gate-msg { margin: 10px 0 0; min-height: 1.4em; font-size: 14px; color: var(--ink); font-weight: 500; }
-.share-add { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.share-add { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+.share-sel { height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: #FBFBFC; font: 500 14.5px/1 "Geist", -apple-system, sans-serif; color: var(--ink); cursor: pointer; }
+.share-row .share-sel { height: 32px; padding: 0 8px; border-radius: 999px; background: #fff; font-size: 12.5px; }
+.share-row .sr { display: flex; align-items: center; gap: 8px; }
 .share-msg { margin: 10px 0 0; min-height: 1.3em; font-size: 14px; color: var(--ink); font-weight: 500; }
 .share-list { margin-top: 6px; border-top: 1px solid var(--line); }
 .share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line-2); font-size: 15px; }
@@ -416,9 +419,10 @@ body.ro #vp, body.ro .item { cursor: grab; }
 <div class="modal" id="share" hidden>
   <div class="sheet share-sheet">
     <h2>Share this canvas</h2>
-    <p>Only the emails here can open it. They see everything on it, but they can't change anything.</p>
+    <p>Only the emails here can open it. Pick whether each person can only view it, or can edit it too. People who can edit can change anything on it, but they can't share it or delete it.</p>
     <form class="share-add" id="share-form" autocomplete="off">
       <span class="inp"><input id="share-email" type="email" inputmode="email" placeholder="their@email.com"></span>
+      <select id="share-role" class="share-sel" aria-label="What they can do"><option value="view">Can view</option><option value="edit">Can edit</option></select>
       <button type="submit" class="btn-dark" id="share-btn">Give access</button>
     </form>
     <p class="share-msg" id="share-msg"></p>
@@ -623,17 +627,21 @@ body.ro #vp, body.ro .item { cursor: grab; }
   const SB_KEY = 'sb_publishable_N0egUN-jEPXhP8bhlScCDA_X2OiUAgQ';
   const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
   let sb = null, me = { id: '', email: '' }, staff = false;
-  let store = { cur: '', boards: {} };   // boards[id] = { kind, name, data, view, updated, mine, loaded }
+  let store = { cur: '', boards: {} };   // boards[id] = { kind, name, data, view, updated, mine, editable, loaded, base, remoteTs }
   const persist = () => { try { localStorage.setItem('vyra-canvas-cur', store.cur || ''); } catch (e) {} };
   const uuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
-  const canEdit = () => { const b = store.boards[store.cur]; return !!(b && b.mine); };
+  const canEdit = () => { const b = store.boards[store.cur]; return !!(b && (b.mine || b.editable)); };
+  const isOwner = () => { const b = store.boards[store.cur]; return !!(b && b.mine); };
 
   // Changes go to Supabase a moment after they happen, one write at a time.
-  let saveTimer = 0, saving = Promise.resolve();
+  // More than one person can edit a canvas, so a save only lands if nobody else saved since this browser
+  // last synced. If someone did, their version is pulled in and this browser's changes are folded into it.
+  let saveTimer = 0, saving = Promise.resolve(), inflight = false;
   const dirty = new Set();
+  const clone = (x) => JSON.parse(JSON.stringify(x == null ? null : x));
   function setSaveState(t) { const e = document.getElementById('savest'); if (e) e.textContent = t; }
   function queueSave(id) {
-    const b = store.boards[id]; if (!b || !b.mine || !sb) return;
+    const b = store.boards[id]; if (!b || !(b.mine || b.editable) || !sb) return;
     dirty.add(id); setSaveState('Saving…');
     clearTimeout(saveTimer); saveTimer = setTimeout(flushSaves, 700);
   }
@@ -642,20 +650,96 @@ body.ro #vp, body.ro .item { cursor: grab; }
     const ids = [...dirty]; dirty.clear();
     if (!ids.length || !sb) return saving;
     saving = saving.then(async () => {
-      for (const id of ids) {
-        const b = store.boards[id]; if (!b || !b.mine) continue;
-        const row = { name: b.name || 'Untitled canvas', kind: b.kind, data: b.data || {}, view: b.view || null };
-        let error = null;
-        try {
-          if (b.isNew) { ({ error } = await sb.from('plan_boards').insert({ id, ...row })); if (!error) b.isNew = false; }
-          else { ({ error } = await sb.from('plan_boards').update(row).eq('id', id)); }
-        } catch (e) { error = e; }
-        if (error) { dirty.add(id); setSaveState('Not saved yet · retrying'); clearTimeout(saveTimer); saveTimer = setTimeout(flushSaves, 4000); return; }
-      }
-      if (!dirty.size) setSaveState('Saved');
+      inflight = true;
+      try {
+        for (const id of ids) {
+          if (!(await pushBoard(id))) { dirty.add(id); setSaveState('Not saved yet · retrying'); clearTimeout(saveTimer); saveTimer = setTimeout(flushSaves, 4000); return; }
+        }
+        if (!dirty.size) setSaveState(canEdit() ? 'Saved' : '');
+      } finally { inflight = false; }
     });
     return saving;
   }
+  async function pushBoard(id) {
+    const b = store.boards[id]; if (!b || !(b.mine || b.editable)) return true;
+    try {
+      if (b.isNew) {
+        const sent = clone(b.data || {});
+        const { data: rows, error } = await sb.from('plan_boards').insert({ id, name: b.name || 'Untitled canvas', kind: b.kind, data: sent, view: b.view || null }).select('updated_at');
+        if (error) return false;
+        b.isNew = false; b.base = sent; b.remoteTs = rows && rows[0] ? rows[0].updated_at : null;
+        return true;
+      }
+      for (let tries = 0; tries < 4; tries++) {
+        const sent = clone(b.data || {}), usedTs = b.remoteTs || null;
+        let q = sb.from('plan_boards').update({ name: b.name || 'Untitled canvas', data: sent }).eq('id', id);
+        if (usedTs) q = q.eq('updated_at', usedTs);
+        const { data: rows, error } = await q.select('updated_at');
+        if (error) return false;
+        if (rows && rows.length) { b.base = sent; b.remoteTs = rows[0].updated_at; return true; }
+        const { data: full, error: e2 } = await sb.from('plan_boards').select('data, name, kind, updated_at').eq('id', id).maybeSingle();
+        if (e2) return false;
+        if (!full) return true;   // the canvas is gone, or this person can't open it anymore
+        if (!usedTs || full.updated_at === usedTs) {
+          // Nobody else saved, so the write was refused: this person isn't allowed to edit it now
+          b.base = clone(full.data || {}); b.remoteTs = full.updated_at;
+          await checkAccess(id, true); setBoardData(id, clone(full.data || {})); return true;
+        }
+        const merged = merge3(b.base || {}, b.data || {}, full.data || {});
+        b.base = clone(full.data || {}); b.remoteTs = full.updated_at;
+        setBoardData(id, merged);
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  // Three-way merge of a canvas: what both sides started from (base), this browser (L) and the saved copy (R).
+  // Cards and arrows are matched by id and merged field by field; if both changed the same field, this browser wins.
+  const J = (x) => JSON.stringify(x === undefined ? null : x);
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  function mergeVal(b, l, r, depth) {
+    if (J(l) === J(b)) return r;
+    if (J(r) === J(b)) return l;
+    if (depth > 0 && isObj(b) && isObj(l) && isObj(r)) {
+      const out = {};
+      for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) { const v = mergeVal(b[k], l[k], r[k], depth - 1); if (v !== undefined) out[k] = v; }
+      return out;
+    }
+    return l;
+  }
+  function mergeList(B, L, R, depth) {
+    const bm = new Map((B || []).map((x) => [x.id, x])), lm = new Map((L || []).map((x) => [x.id, x])), rm = new Map((R || []).map((x) => [x.id, x]));
+    const order = [], seen = new Set();
+    for (const x of [...(R || []), ...(L || [])]) if (x && !seen.has(x.id)) { seen.add(x.id); order.push(x.id); }
+    const out = [];
+    for (const id of order) { const v = mergeVal(bm.get(id), lm.get(id), rm.get(id), depth); if (v) out.push(v); }
+    return out;
+  }
+  function merge3(B, L, R) {
+    B = B || {}; L = L || {}; R = R || {};
+    const items = mergeList(B.items, L.items, R.items, 2), have = new Set(items.map((i) => i.id));
+    const links = mergeList(B.links, L.links, R.links, 1).filter((l) => (!l.from || have.has(l.from)) && (!l.to || have.has(l.to)));
+    return { info: mergeVal(B.info || {}, L.info || {}, R.info || {}, 1) || {}, items, links };
+  }
+  // Put new content on the open canvas. Waits to redraw until nobody's mid-drag or typing.
+  let pendingRender = false;
+  const busy = () => !!(drag || wire || placing || pinch || (document.activeElement && document.activeElement.isContentEditable));
+  function setBoardData(id, d) {
+    const b = store.boards[id]; if (!b) return;
+    b.data = d;
+    if (id !== store.cur) return;
+    const before = snap();
+    state = { info: d.info || {}, items: d.items || [], links: d.links || [] };
+    if (snap() === before) return;
+    hist = [snap()]; hi = 0;   // undo starts fresh, so it never takes back someone else's change
+    renderSoon();
+  }
+  function renderSoon() {
+    if (busy()) { pendingRender = true; return; }
+    pendingRender = false;
+    selItems = new Set([...selItems].filter((i) => getItem(i))); selLinks = new Set([...selLinks].filter((l) => getLink(l)));
+    render(); updateChrome(); placeSelUI();
+  }
+  const flushRender = () => { if (pendingRender && !busy()) renderSoon(); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
   addEventListener('pagehide', () => { flushSaves(); });
 
@@ -675,10 +759,12 @@ body.ro #vp, body.ro .item { cursor: grab; }
   function save() {
     const b = store.boards[store.cur]; if (!b) return;
     b.data = { info: state.info || {}, items: state.items, links: state.links };
-    b.view = { ...view }; b.updated = Date.now(); b.name = boardName();
+    b.updated = Date.now(); b.name = boardName();
     $('bname').textContent = b.name;
-    if (b.mine) queueSave(store.cur);
+    if (b.mine || b.editable) queueSave(store.cur);
   }
+  const viewKey = (id) => 'vyra-view-' + id;
+  function storeView() { if (!store.cur) return; try { localStorage.setItem(viewKey(store.cur), JSON.stringify(view)); } catch (e) {} }
   let hist = [], hi = -1;
   const snap = () => JSON.stringify({ info: state.info, items: state.items, links: state.links });
   function commit() { hist = hist.slice(0, hi + 1); hist.push(snap()); if (hist.length > 100) hist.shift(); hi = hist.length - 1; save(); updateLib(); updateValue(); }
@@ -690,7 +776,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     const ro = !canEdit();
     document.body.classList.toggle('ro', ro);
     $('robadge').hidden = !ro;
-    $('sharebtn').hidden = ro;
+    $('sharebtn').hidden = !isOwner();
     $('newbtn').hidden = !staff;
     $('bname').textContent = boardName();
     $('infobtn').hidden = ro || kind === 'blank';
@@ -707,9 +793,13 @@ body.ro #vp, body.ro .item { cursor: grab; }
     state = { info: d.info || {}, items: d.items || [], links: d.links || [] };
     selItems = new Set(); selLinks = new Set(); wire = null; vp.classList.remove('wiring'); hist = [snap()]; hi = 0;
     render(); updateChrome();
-    if (!fresh) { if (b.mine && b.view && isFinite(b.view.z)) { view = { ...b.view }; applyView(); } else fit(false); }
+    if (!fresh) {
+      let v = null; try { v = JSON.parse(localStorage.getItem(viewKey(id)) || 'null'); } catch (e) {}
+      if (!v && b.mine) v = b.view;
+      if (v && isFinite(v.z)) { view = { ...v }; applyView(); } else fit(false);
+    }
     try { const u = new URL(location.href); u.search = '?board=' + id; history.replaceState(null, '', u.toString()); } catch (e) {}
-    persist(); watchShared();
+    persist(); watchBoard();
   }
   async function openBoard(id) {
     const b = store.boards[id]; if (!b) return false;
@@ -717,29 +807,42 @@ body.ro #vp, body.ro .item { cursor: grab; }
       setSaveState('Loading…');
       const { data, error } = await sb.from('plan_boards').select('data, view, name, kind, updated_at').eq('id', id).maybeSingle();
       if (error || !data) { setSaveState('Couldn’t open it'); return false; }
-      Object.assign(b, { data: data.data || {}, view: data.view, name: data.name, kind: data.kind, updated: Date.parse(data.updated_at) || Date.now(), remoteAt: Date.parse(data.updated_at) || 0, loaded: true });
-      setSaveState(b.mine ? 'Saved' : '');
+      Object.assign(b, { data: data.data || {}, base: clone(data.data || {}), remoteTs: data.updated_at, view: data.view, name: data.name, kind: data.kind, updated: Date.parse(data.updated_at) || Date.now(), loaded: true });
+      setSaveState(b.mine || b.editable ? 'Saved' : '');
     }
     loadBoard(id);
     return true;
   }
-  // People viewing a shared canvas see the owner's changes within a few seconds.
-  let watchTimer = 0;
-  function watchShared() {
-    clearInterval(watchTimer);
-    const id = store.cur, b = store.boards[id]; if (!b || b.mine || !sb) return;
+  // Everyone on a canvas sees each other's changes within a few seconds.
+  let watchTimer = 0, watchTick = 0;
+  function watchBoard() {
+    clearInterval(watchTimer); watchTick = 0;
+    const id = store.cur, b = store.boards[id]; if (!b || !sb) return;
     watchTimer = setInterval(async () => {
-      if (store.cur !== id || document.visibilityState === 'hidden' || drag) return;
+      if (store.cur !== id || document.visibilityState === 'hidden') return;
+      flushRender();
+      if (!b.mine && ++watchTick % 8 === 0) await checkAccess(id);   // about every 30 s: did the owner switch view / edit?
+      if (b.isNew || dirty.has(id) || inflight || busy()) return;
       const { data } = await sb.from('plan_boards').select('updated_at').eq('id', id).maybeSingle();
-      const t = data ? Date.parse(data.updated_at) || 0 : 0;
-      if (!t || t <= (b.remoteAt || 0)) return;
+      if (!data || data.updated_at === b.remoteTs) return;
       const { data: full } = await sb.from('plan_boards').select('data, name, kind, updated_at').eq('id', id).maybeSingle();
-      if (!full || store.cur !== id) return;
-      Object.assign(b, { data: full.data || {}, name: full.name, kind: full.kind, remoteAt: t, updated: t });
-      const d = JSON.parse(JSON.stringify(b.data));
-      state = { info: d.info || {}, items: d.items || [], links: d.links || [] }; kind = b.kind;
-      render(); updateChrome();
-    }, 5000);
+      if (!full || store.cur !== id || dirty.has(id) || inflight || busy() || full.updated_at === b.remoteTs) return;
+      Object.assign(b, { base: clone(full.data || {}), remoteTs: full.updated_at, name: full.name, updated: Date.parse(full.updated_at) || Date.now() });
+      setBoardData(id, clone(full.data || {}));
+    }, 4000);
+  }
+  // Has the owner changed this person's access? Switch between view only and editing without a reload.
+  async function checkAccess(id, now) {
+    const b = store.boards[id]; if (!b || b.mine || !sb) return;
+    const { data, error } = await sb.from('plan_board_shares').select('board_id, can_edit').eq('board_id', id).eq('email', (me.email || '').toLowerCase());
+    if (error) return;
+    const row = (data || [])[0];
+    if (!row) { if (store.cur === id) { clearInterval(watchTimer); showGate('noaccess'); } return; }
+    const ed = !!row.can_edit;
+    if (ed !== !!b.editable || now) {
+      b.editable = ed;
+      if (store.cur === id) { render(); updateChrome(); setSaveState(ed ? 'Saved' : ''); }
+    }
   }
   function createBoard(k, info) {
     if (!staff) return null;
@@ -766,7 +869,10 @@ body.ro #vp, body.ro .item { cursor: grab; }
   async function fetchIndex() {
     const { data, error } = await sb.from('plan_boards').select('id, owner_id, name, kind, updated_at').order('updated_at', { ascending: false });
     if (error) throw error;
-    for (const r of data) store.boards[r.id] = Object.assign(store.boards[r.id] || {}, { kind: r.kind, name: r.name, updated: Date.parse(r.updated_at) || 0, mine: r.owner_id === me.id });
+    // Which of the canvases shared with this email they're allowed to edit
+    const { data: sh } = await sb.from('plan_board_shares').select('board_id, can_edit').eq('email', (me.email || '').toLowerCase());
+    const ed = new Set((sh || []).filter((x) => x.can_edit).map((x) => x.board_id));
+    for (const r of data) store.boards[r.id] = Object.assign(store.boards[r.id] || {}, { kind: r.kind, name: r.name, updated: Date.parse(r.updated_at) || 0, mine: r.owner_id === me.id, editable: r.owner_id !== me.id && ed.has(r.id) });
   }
   // Canvases made before sign-in lived only in this browser. Move them into the account once.
   async function migrateLocal() {
@@ -1266,7 +1372,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     if (zHit !== view.z) { zHit = view.z; const w = hitW() + 'px'; svg.querySelectorAll('.hit').forEach((p) => { p.style.strokeWidth = w; }); }
   }
   let zHit = 0;
-  let vt; const saveView = () => { clearTimeout(vt); vt = setTimeout(save, 250); };
+  let vt; const saveView = () => { clearTimeout(vt); vt = setTimeout(storeView, 250); };
   function zoomTo(sx, sy, z) {
     z = Math.max(0.12, Math.min(3, z));
     const wx = (sx - view.x) / view.z, wy = (sy - view.y) / view.z;
@@ -1579,6 +1685,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   }
   vp.addEventListener('contextmenu', (e) => e.preventDefault());
   vp.addEventListener('pointerup', endPointer); vp.addEventListener('pointercancel', endPointer);
+  addEventListener('pointerup', () => setTimeout(flushRender, 0)); addEventListener('pointercancel', () => setTimeout(flushRender, 0));
   vp.addEventListener('wheel', (e) => {
     e.preventDefault(); hideHint();
     const f = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1;
@@ -1612,7 +1719,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     if (!it.vals || Array.isArray(it.vals)) it.vals = {};
     const oldH = el.offsetHeight; it.vals[f.dataset.k] = f.textContent.trim(); compute(it, el); pushFrom(it.id, oldH, el.offsetHeight); renderLinks(); placeSelUI(); save();
   });
-  world.addEventListener('focusout', (e) => { if (e.target.closest('[data-k]')) commit(); });
+  world.addEventListener('focusout', (e) => { if (e.target.closest('[data-k]')) commit(); setTimeout(flushRender, 0); });
 
   // ---------- info forms ----------
   let formCtx = null;
@@ -1670,7 +1777,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     }
     const all = Object.entries(store.boards).sort((a, b) => b[1].updated - a[1].updated);
     const mine = all.filter(([, b]) => b.mine), shared = all.filter(([, b]) => !b.mine);
-    const row = ([id, b]) => `<div class="bl${id === store.cur ? ' cur' : ''}"><button type="button" class="bo" data-open="${id}"><b>${esc(b.name || kindLabel(b.kind))}</b><small>${kindLabel(b.kind)} · ${ago(b.updated)}</small></button>${b.mine ? `<button type="button" class="bd" data-delb="${id}" aria-label="Delete ${esc(b.name)}">×</button>` : ''}</div>`;
+    const row = ([id, b]) => `<div class="bl${id === store.cur ? ' cur' : ''}"><button type="button" class="bo" data-open="${id}"><b>${esc(b.name || kindLabel(b.kind))}</b><small>${kindLabel(b.kind)}${b.mine ? '' : b.editable ? ' · you can edit' : ' · view only'} · ${ago(b.updated)}</small></button>${b.mine ? `<button type="button" class="bd" data-delb="${id}" aria-label="Delete ${esc(b.name)}">×</button>` : ''}</div>`;
     menu.innerHTML = (mine.length ? '<div class="mh">Your canvases</div>' + mine.map(row).join('') : '')
       + (shared.length ? '<div class="mh">Shared with you</div>' + shared.map(row).join('') : '')
       + (!mine.length && !shared.length ? '<div class="mh">No canvases yet</div>' : '')
@@ -1691,17 +1798,17 @@ body.ro #vp, body.ro .item { cursor: grab; }
 
   // ---------- share window ----------
   async function openShare() {
-    if (!canEdit()) return;
-    closeMenu(); $('share').hidden = false; $('share-msg').textContent = ''; $('share-email').value = '';
+    if (!isOwner()) return;
+    closeMenu(); $('share').hidden = false; $('share-msg').textContent = ''; $('share-email').value = ''; $('share-role').value = 'view';
     $('share-list').innerHTML = '<p class="share-empty">Loading…</p>';
     save(); await flushSaves();
     await refreshShares(); setTimeout(() => $('share-email').focus(), 30);
   }
   async function refreshShares() {
-    const { data, error } = await sb.from('plan_board_shares').select('email, created_at').eq('board_id', store.cur).order('created_at');
+    const { data, error } = await sb.from('plan_board_shares').select('email, can_edit, created_at').eq('board_id', store.cur).order('created_at');
     const list = $('share-list');
     if (error) { list.innerHTML = '<p class="share-empty">Couldn’t load who has access. Close this and try again.</p>'; return; }
-    list.innerHTML = data.length ? data.map((r) => `<div class="share-row"><span>${esc(r.email)}</span><button type="button" data-unshare="${esc(r.email)}">Remove</button></div>`).join('') : '<p class="share-empty">Only you can see this canvas right now.</p>';
+    list.innerHTML = data.length ? data.map((r) => `<div class="share-row"><span>${esc(r.email)}</span><span class="sr"><select class="share-sel" data-role-of="${esc(r.email)}" aria-label="What ${esc(r.email)} can do"><option value="view"${r.can_edit ? '' : ' selected'}>Can view</option><option value="edit"${r.can_edit ? ' selected' : ''}>Can edit</option></select><button type="button" data-unshare="${esc(r.email)}">Remove</button></span></div>`).join('') : '<p class="share-empty">Only you can see this canvas right now.</p>';
   }
   $('share-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1715,9 +1822,20 @@ body.ro #vp, body.ro .item { cursor: grab; }
       if (error) { try { const j = await error.context.json(); msg = j.error || error.message; } catch (x) { msg = error.message || 'Couldn’t share it.'; } }
       else if (data && data.error) msg = data.error;
     } catch (x) { msg = 'Couldn’t share it. Check your connection and try again.'; }
+    // The share starts as view only; switch it to edit if that's what was picked
+    const edit = $('share-role').value === 'edit';
+    if (!msg) { const { error } = await sb.from('plan_board_shares').update({ can_edit: edit }).eq('board_id', store.cur).eq('email', email); if (error) msg = 'They can view it, but switching them to edit didn’t work. Try the menu next to their email.'; }
     btn.disabled = false; btn.textContent = 'Give access';
+    refreshShares();
     if (msg) { $('share-msg').textContent = msg; return; }
-    $('share-email').value = ''; $('share-msg').textContent = `${email} can open it now. Send them the link.`; refreshShares();
+    $('share-email').value = ''; $('share-msg').textContent = `${email} can ${edit ? 'edit' : 'view'} it now. Send them the link.`;
+  });
+  $('share-list').addEventListener('change', async (e) => {
+    const sel = e.target.closest('[data-role-of]'); if (!sel) return;
+    const email = sel.dataset.roleOf, edit = sel.value === 'edit';
+    const { error } = await sb.from('plan_board_shares').update({ can_edit: edit }).eq('board_id', store.cur).eq('email', email);
+    if (error) { $('share-msg').textContent = 'Couldn’t change that. Try again.'; refreshShares(); return; }
+    $('share-msg').textContent = edit ? `${email} can edit it now.` : `${email} can only view it now.`;
   });
   $('share-list').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-unshare]'); if (!b) return;
