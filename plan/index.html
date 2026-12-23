@@ -757,6 +757,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     if (rows.length) {
       const { error } = await sb.from('plan_boards').insert(rows);
       if (error) return null;
+      try { const map = {}; boards.forEach(([oldId], i) => { map[oldId] = rows[i].id; }); localStorage.setItem('vyra-canvas-idmap', JSON.stringify(map)); } catch (e) {}
       for (const r of rows) store.boards[r.id] = { kind: r.kind, name: r.name, data: r.data, view: r.view, updated: Date.now(), mine: true, loaded: true };
     }
     try { localStorage.setItem(flag, '1'); } catch (e) {}
@@ -1680,7 +1681,11 @@ body.ro #vp, body.ro .item { cursor: grab; }
   async function start(movedCur) {
     const qp = new URLSearchParams(location.search);
     const qb = qp.get('board'), qs = (qp.get('shop') || '').trim().slice(0, 60), pre = qp.get('preset');
-    if (qb) { if (store.boards[qb] && await openBoard(qb)) return; showGate('noaccess'); return; }
+    let id = qb;
+    if (id && !store.boards[id]) { try { const map = JSON.parse(localStorage.getItem('vyra-canvas-idmap') || '{}'); if (map[id]) id = map[id]; } catch (e) {} }
+    if (id && store.boards[id] && await openBoard(id)) return;
+    // Old links from before sign-in (or a canvas that's gone): the owner just lands on their latest canvas
+    if (qb && !staff) { showGate('noaccess'); return; }
     if (staff && qs && !/[{}<>]/.test(qs)) {
       const f = Object.entries(store.boards).find(([, b]) => b.mine && b.kind === 'client' && (b.name || '').toLowerCase() === qs.toLowerCase());
       if (f && await openBoard(f[0])) return;
