@@ -23,22 +23,28 @@ button { font: inherit; color: inherit; }
 /* canvas */
 #vp { position: fixed; inset: 0; overflow: hidden; touch-action: none; background-color: #FAFAFB; background-image: radial-gradient(circle, #CDCFD4 1.15px, transparent 1.6px); }
 #vp.panning, #vp.hand { cursor: grabbing; }
-#vp.tool-arrow, #vp.tool-arrow .item { cursor: crosshair; }
+#vp.tool-arrow, #vp.tool-arrow .item, #vp.wiring, #vp.wiring .item, #vp.shiftdown, #vp.shiftdown .item { cursor: crosshair; }
 #vp.tool-hand, #vp.tool-hand .item { cursor: grab; }
 #vp.tool-hand.panning, #vp.tool-hand.panning .item { cursor: grabbing; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-#links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+#links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; z-index: 6; pointer-events: none; }
+#links g, #links .hd { pointer-events: auto; }
+#links .l { pointer-events: visibleStroke; }
 #links .l { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
 #links .hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
 #links g.sel .l { stroke-width: 4; }
+#links .wire { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 7 7; pointer-events: none; }
+#links .wdot { fill: var(--ink); pointer-events: none; }
+#links .hd { fill: #fff; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; pointer-events: all; }
+#links .hd:hover { fill: var(--ink); }
 
 /* items */
 .item { position: absolute; cursor: grab; }
 .item.drag { cursor: grabbing; z-index: 5; }
 .item.sel { z-index: 4; }
-.item.sel::after, .item.from::after { content: ""; position: absolute; inset: -8px; z-index: 1; border: 2px solid var(--ink); border-radius: 24px; pointer-events: none; }
-.item.from::after { border-style: dashed; }
-.sticky.sel::after, .sticky.from::after, .textitem.sel::after, .textitem.from::after { border-radius: 12px; }
+.item.sel::after, .item.from::after, .item.tgt::after { content: ""; position: absolute; inset: -8px; z-index: 1; border: 2px solid var(--ink); border-radius: 24px; pointer-events: none; }
+.item.from::after, .item.tgt::after { border-style: dashed; }
+.sticky.sel::after, .sticky.from::after, .sticky.tgt::after, .textitem.sel::after, .textitem.from::after, .textitem.tgt::after { border-radius: 12px; }
 .item .x { display: none; position: absolute; z-index: 2; top: -17px; right: -17px; width: 28px; height: 28px; border-radius: 999px; border: 2px solid #fff; background: var(--ink); color: #fff; font-size: 16px; line-height: 1; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: 0 4px 10px -4px rgba(0,0,0,.4); }
 .item.sel.solo .x { display: flex; }
 .item.sel:not(.solo)::after { inset: -6px; border: 1.5px solid rgba(17,17,19,.35); }
@@ -326,7 +332,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   <button type="button" data-tool="hand" aria-pressed="false" title="Hand: drag to move around (H)" aria-label="Hand"><svg viewBox="0 0 24 24"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M11 9.5V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 9.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 10.5a1.5 1.5 0 0 0-3 0V14a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-5a1.5 1.5 0 0 0-3 0"/></svg></button>
   <button type="button" data-tool="sticky" aria-pressed="false" title="Sticky note (N)" aria-label="Sticky note"><svg viewBox="0 0 24 24"><path d="M4.5 4.5h15v9.5l-5.5 5.5h-9.5z"/><path d="M14 19.5V14h5.5"/></svg></button>
   <button type="button" data-tool="text" aria-pressed="false" title="Text (T)" aria-label="Text"><svg viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg></button>
-  <button type="button" data-tool="arrow" aria-pressed="false" title="Arrow: click one box, then another (A)" aria-label="Arrow"><svg viewBox="0 0 24 24"><path d="M4 18C8 8 14 6 20 7"/><path d="M15.5 3.5L20 7l-4 3.8"/></svg></button>
+  <button type="button" data-tool="arrow" aria-pressed="false" title="Arrow (A): drag from one spot to another. Or hold Shift and drag anywhere." aria-label="Arrow"><svg viewBox="0 0 24 24"><path d="M4 18C8 8 14 6 20 7"/><path d="M15.5 3.5L20 7l-4 3.8"/></svg></button>
   <hr>
   <button type="button" id="libbtn" aria-pressed="true" title="Library (L)" aria-label="Library"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg></button>
 </div>
@@ -388,7 +394,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
 </div>
 <div id="ghost" hidden></div>
 <div id="placehint" hidden>Click where you want it · Esc to cancel</div>
-<div class="hint" id="hint">Drag to select · Scroll, right-drag or space + drag to move · Double-click for a sticky</div>
+<div class="hint" id="hint">Drag to select · Shift + drag for an arrow · Scroll, right-drag or space + drag to move · Double-click for a sticky</div>
 
 <div class="modal" id="share" hidden>
   <div class="sheet share-sheet">
@@ -634,7 +640,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   addEventListener('pagehide', () => { flushSaves(); });
 
   let state = { info: {}, items: [], links: [] }, kind = 'client';
-  let view = { x: 0, y: 0, z: 1 }, selItems = new Set(), selLink = null, tool = 'select', arrowFrom = null, spaceDown = false;
+  let view = { x: 0, y: 0, z: 1 }, selItems = new Set(), selLinks = new Set(), tool = 'select', wire = null, spaceDown = false, shiftHeld = false;
   const els = new Map();
   const getItem = (id) => state.items.find((i) => i.id === id);
   const setItem = (id, fn) => { const it = getItem(id); if (it) fn(it); };
@@ -656,7 +662,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   let hist = [], hi = -1;
   const snap = () => JSON.stringify({ info: state.info, items: state.items, links: state.links });
   function commit() { hist = hist.slice(0, hi + 1); hist.push(snap()); if (hist.length > 100) hist.shift(); hi = hist.length - 1; save(); updateLib(); updateValue(); }
-  function restore(s) { const o = JSON.parse(s); state = { info: o.info || {}, items: o.items, links: o.links }; selItems = new Set(); selLink = null; render(); save(); }
+  function restore(s) { const o = JSON.parse(s); state = { info: o.info || {}, items: o.items, links: o.links }; selItems = new Set(); selLinks = new Set(); wire = null; render(); save(); }
   const undo = () => { if (hi > 0) { hi--; restore(hist[hi]); } };
   const redo = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } };
 
@@ -679,7 +685,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     store.cur = id; kind = b.kind || 'client';
     const d = JSON.parse(JSON.stringify(b.data || {}));
     state = { info: d.info || {}, items: d.items || [], links: d.links || [] };
-    selItems = new Set(); selLink = null; arrowFrom = null; hist = [snap()]; hi = 0;
+    selItems = new Set(); selLinks = new Set(); wire = null; vp.classList.remove('wiring'); hist = [snap()]; hi = 0;
     render(); updateChrome();
     if (!fresh) { if (b.mine && b.view && isFinite(b.view.z)) { view = { ...b.view }; applyView(); } else fit(false); }
     try { const u = new URL(location.href); u.search = '?board=' + id; history.replaceState(null, '', u.toString()); } catch (e) {}
@@ -1021,17 +1027,68 @@ body.ro #vp, body.ro .item { cursor: grab; }
     const s = Math.min((b.w / 2 + 12) / Math.max(Math.abs(dx), 1e-6), (b.h / 2 + 12) / Math.max(Math.abs(dy), 1e-6));
     return [cx + dx * s, cy + dy * s];
   }
+  // An arrow end is a card (it follows the card) or a free point on the canvas.
+  const linkA = (l) => (l.from ? { id: l.from } : { p: l.a }), linkB = (l) => (l.to ? { id: l.to } : { p: l.b });
+  const getLink = (id) => state.links.find((l) => l.id === id);
+  const hitW = () => (16 / view.z).toFixed(1);
+  function endsOf(A, B) {
+    const ba = A.id ? box(A.id) : null, bb = B.id ? box(B.id) : null;
+    if ((A.id ? !ba : !A.p) || (B.id ? !bb : !B.p)) return null;
+    const ca = ba ? [ba.x + ba.w / 2, ba.y + ba.h / 2] : [A.p.x, A.p.y], cb = bb ? [bb.x + bb.w / 2, bb.y + bb.h / 2] : [B.p.x, B.p.y];
+    const p1 = ba ? edge(ba, cb[0], cb[1]) : ca, p2 = bb ? edge(bb, ca[0], ca[1]) : cb;
+    return [p1[0], p1[1], p2[0], p2[1]];
+  }
+  function curve([x1, y1, x2, y2]) {
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1, k = Math.min(36, len * 0.12);
+    const cx = (x1 + x2) / 2 - ((y2 - y1) / len) * k, cy = (y1 + y2) / 2 + ((x2 - x1) / len) * k;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
   function renderLinks() {
     let h = '<defs><marker id="ah" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 1.5L10.5 6 1.5 10.5" fill="none" stroke="#111113" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
     for (const l of state.links) {
-      const a = box(l.from), b = box(l.to); if (!a || !b) continue;
-      const [x1, y1] = edge(a, b.x + b.w / 2, b.y + b.h / 2), [x2, y2] = edge(b, a.x + a.w / 2, a.y + a.h / 2);
-      const len = Math.hypot(x2 - x1, y2 - y1) || 1, k = Math.min(36, len * 0.12);
-      const cx = (x1 + x2) / 2 - ((y2 - y1) / len) * k, cy = (y1 + y2) / 2 + ((x2 - x1) / len) * k;
-      const d = `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-      h += `<g data-link="${l.id}"${selLink === l.id ? ' class="sel"' : ''}><path class="hit" d="${d}"/><path class="l" d="${d}" marker-end="url(#ah)"/></g>`;
+      if (wire && wire.edit === l.id) continue;
+      const e = endsOf(linkA(l), linkB(l)); if (!e) continue;
+      const d = curve(e);
+      h += `<g data-link="${l.id}"${selLinks.has(l.id) ? ' class="sel"' : ''}><path class="hit" d="${d}" style="stroke-width:${hitW()}px"/><path class="l" d="${d}" marker-end="url(#ah)"/></g>`;
+    }
+    if (!wire && selLinks.size === 1 && !selItems.size && canEdit()) {
+      // a selected arrow gets a dot on each end: drag a dot to move that end
+      const l = getLink([...selLinks][0]), e = l && endsOf(linkA(l), linkB(l)), r = (7 / view.z).toFixed(2);
+      if (e) h += `<circle class="hd" data-end="a" data-of="${l.id}" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="${r}"/><circle class="hd" data-end="b" data-of="${l.id}" cx="${e[2].toFixed(1)}" cy="${e[3].toFixed(1)}" r="${r}"/>`;
+    }
+    if (wire) {
+      const cur = wire.tgt ? { id: wire.tgt } : { p: wire.cur };
+      const e = wire.end === 'b' ? endsOf(wire.fixed, cur) : endsOf(cur, wire.fixed);
+      if (e && Math.hypot(e[2] - e[0], e[3] - e[1]) * view.z > 4) h += `<path class="wire" d="M${e[0].toFixed(1)} ${e[1].toFixed(1)}L${e[2].toFixed(1)} ${e[3].toFixed(1)}" marker-end="url(#ah)"/>`;
+      if (wire.fixed.p) h += `<circle class="wdot" cx="${wire.fixed.p.x}" cy="${wire.fixed.p.y}" r="${(3.5 / view.z).toFixed(2)}"/>`;
     }
     svg.innerHTML = h;
+  }
+  function itemUnder(cx, cy) { for (const el of document.elementsFromPoint(cx, cy)) { if (el.closest('#links')) continue; const it = el.closest('#world .item'); return it ? it.dataset.id : null; } return null; }
+  function startWire(fixed, mode, end, edit) { wire = { fixed, mode, end: end || 'b', edit: edit || null, cur: null, tgt: null }; vp.classList.add('wiring'); hideHint(); paintSel(); renderLinks(); }
+  function moveWire(cx, cy) {
+    if (!wire) return;
+    const p = toWorld(cx, cy), tg = itemUnder(cx, cy);
+    wire.cur = { x: p.x, y: p.y }; wire.tgt = tg && tg !== wire.fixed.id ? tg : null;
+    paintSel(); renderLinks();
+  }
+  function cancelWire() { if (!wire) return; wire = null; vp.classList.remove('wiring'); paintSel(); renderLinks(); }
+  function finishWire() {
+    const w = wire; if (!w) return;
+    wire = null; vp.classList.remove('wiring');
+    const cur = w.tgt ? { id: w.tgt } : w.cur ? { p: { x: Math.round(w.cur.x), y: Math.round(w.cur.y) } } : null;
+    const [A, B] = w.end === 'b' ? [w.fixed, cur] : [cur, w.fixed];
+    const e = cur && endsOf(A, B);
+    const inside = (P, id) => { const b = box(id); return !!b && P.x > b.x - 12 && P.x < b.x + b.w + 12 && P.y > b.y - 12 && P.y < b.y + b.h + 12; };
+    const ok = !!e && !(A.id && A.id === B.id) && Math.hypot(e[2] - e[0], e[3] - e[1]) * view.z >= 14 && !(A.p && B.id && inside(A.p, B.id)) && !(B.p && A.id && inside(B.p, A.id));
+    if (ok) {
+      const set = (l) => { delete l.from; delete l.to; delete l.a; delete l.b; if (A.id) l.from = A.id; else l.a = A.p; if (B.id) l.to = B.id; else l.b = B.p; return l; };
+      if (w.edit) { const l = getLink(w.edit); if (l) set(l); }
+      else if (!(A.id && B.id && state.links.some((l) => l.from === A.id && l.to === B.id))) state.links.push(set({ id: nid() }));
+      commit();
+    }
+    if (tool === 'arrow') setTool('select');
+    paintSel(); renderLinks();
   }
   function restack(stacks) {
     for (const [ids, gap] of stacks) {
@@ -1048,29 +1105,30 @@ body.ro #vp, body.ro .item { cursor: grab; }
   function paintSel() {
     for (const id of [...selItems]) if (!els.has(id)) selItems.delete(id);
     const solo = selItems.size === 1;
-    for (const [id, el] of els) { const on = selItems.has(id); el.classList.toggle('sel', on); el.classList.toggle('solo', on && solo); el.classList.toggle('from', arrowFrom === id); }
+    for (const [id, el] of els) { const on = selItems.has(id); el.classList.toggle('sel', on); el.classList.toggle('solo', on && solo); el.classList.toggle('from', !!wire && wire.fixed.id === id); el.classList.toggle('tgt', !!wire && wire.tgt === id); }
     placeSelUI();
   }
   function select(s, additive) {
-    if (!additive) { selItems = new Set(); selLink = null; }
-    if (s && s.kind === 'item') { for (const id of groupOf(s.id)) selItems.add(id); selLink = null; }
-    else if (s && s.kind === 'link') { selItems = new Set(); selLink = s.id; }
+    if (!additive) { selItems = new Set(); selLinks = new Set(); }
+    if (s && s.kind === 'item') { for (const id of groupOf(s.id)) selItems.add(id); }
+    else if (s && s.kind === 'link') { selLinks.add(s.id); }
     paintSel(); renderLinks();
   }
-  function selectMany(ids, additive) { if (!additive) selItems = new Set(); selLink = null; for (const id of ids) for (const g of groupOf(id)) selItems.add(g); paintSel(); renderLinks(); }
+  function selectMany(ids, additive, linkIds) { if (!additive) { selItems = new Set(); selLinks = new Set(); } for (const id of ids) for (const g of groupOf(id)) selItems.add(g); for (const l of linkIds || []) selLinks.add(l); paintSel(); renderLinks(); }
   function isOneGroup() { const ids = [...selItems]; if (ids.length < 2) return false; const g = (getItem(ids[0]) || {}).g; return !!g && ids.every((i) => (getItem(i) || {}).g === g) && state.items.filter((i) => i.g === g).length === ids.length; }
   function placeSelUI() {
-    const fr = $('selframe'), bar = $('selbar');
-    if (selItems.size < 2 || (drag && drag.kind === 'marquee')) { fr.hidden = true; bar.hidden = true; return; }
+    const fr = $('selframe'), bar = $('selbar'), ni = selItems.size, nl = selLinks.size;
+    if ((ni < 2 && !nl) || wire || (drag && drag.kind === 'marquee')) { fr.hidden = true; bar.hidden = true; return; }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const id of selItems) { const b = box(id); if (!b) continue; x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }
+    for (const id of selLinks) { const l = getLink(id), e = l && endsOf(linkA(l), linkB(l)); if (!e) continue; x0 = Math.min(x0, e[0], e[2]); y0 = Math.min(y0, e[1], e[3]); x1 = Math.max(x1, e[0], e[2]); y1 = Math.max(y1, e[1], e[3]); }
     if (!isFinite(x0)) { fr.hidden = true; bar.hidden = true; return; }
     const L = view.x + x0 * view.z - 12, T = view.y + y0 * view.z - 12, W = (x1 - x0) * view.z + 24, H = (y1 - y0) * view.z + 24;
-    const grouped = isOneGroup();
-    fr.hidden = false; fr.classList.toggle('grp', grouped);
+    const grouped = !nl && isOneGroup();
+    fr.hidden = ni + nl < 2; fr.classList.toggle('grp', grouped);
     Object.assign(fr.style, { left: L + 'px', top: T + 'px', width: W + 'px', height: H + 'px' });
-    $('selcount').textContent = grouped ? `Stuck together · ${selItems.size}` : `${selItems.size} selected`;
-    $('selgroup').hidden = grouped; $('selungroup').hidden = !grouped;
+    $('selcount').textContent = grouped ? `Stuck together · ${ni}` : ni + nl === 1 ? 'Arrow' : `${ni + nl} selected`;
+    $('selgroup').hidden = grouped || ni < 2; $('selungroup').hidden = !grouped; $('selline').hidden = ni < 2;
     bar.hidden = false;
     const bw = bar.offsetWidth, bh = bar.offsetHeight;
     let bx = L + W / 2 - bw / 2, by = T - bh - 12;
@@ -1103,26 +1161,34 @@ body.ro #vp, body.ro .item { cursor: grab; }
   function groupSel() { if (selItems.size < 2) return; const g = 'g' + nid(); for (const id of selItems) { const it = getItem(id); if (it) it.g = g; } commit(); paintSel(); }
   function ungroupSel() { for (const id of selItems) { const it = getItem(id); if (it) delete it.g; } commit(); paintSel(); }
   function removeSelected() {
-    const ids = new Set(selItems); if (!ids.size) return;
-    state.items = state.items.filter((i) => !ids.has(i.id)); state.links = state.links.filter((l) => !ids.has(l.from) && !ids.has(l.to));
-    if (ids.has(arrowFrom)) arrowFrom = null;
-    selItems = new Set(); selLink = null; commit(); render();
+    const ids = new Set(selItems), lids = new Set(selLinks); if (!ids.size && !lids.size) return;
+    state.items = state.items.filter((i) => !ids.has(i.id)); state.links = state.links.filter((l) => !lids.has(l.id) && !ids.has(l.from) && !ids.has(l.to));
+    wire = null; vp.classList.remove('wiring');
+    selItems = new Set(); selLinks = new Set(); commit(); render();
   }
   function duplicateSel() {
-    if (!selItems.size) return;
-    const map = new Map(), gmap = new Map(), copies = [];
+    if (!selItems.size && !selLinks.size) return;
+    const map = new Map(), gmap = new Map(), copies = [], lcopies = [];
     for (const it of state.items) if (selItems.has(it.id)) {
       const c = JSON.parse(JSON.stringify(it)); c.id = nid(); c.x += 40; c.y += 40;
       if (c.g) { if (!gmap.has(c.g)) gmap.set(c.g, 'g' + nid()); c.g = gmap.get(c.g); }
       map.set(it.id, c.id); copies.push(c);
     }
-    state.items.push(...copies);
-    for (const l of [...state.links]) if (map.has(l.from) && map.has(l.to)) state.links.push({ id: nid(), from: map.get(l.from), to: map.get(l.to) });
-    commit(); render(); selectMany(copies.map((c) => c.id));
+    // arrows come along: between copied cards, and any arrow you selected (free ends shift over with the copy)
+    for (const l of state.links) {
+      if (!selLinks.has(l.id) && !(l.from && l.to && map.has(l.from) && map.has(l.to))) continue;
+      const e = endsOf(linkA(l), linkB(l)); if (!e) continue;
+      const c = { id: nid() };
+      if (l.from && map.has(l.from)) c.from = map.get(l.from); else c.a = { x: Math.round(e[0] + 40), y: Math.round(e[1] + 40) };
+      if (l.to && map.has(l.to)) c.to = map.get(l.to); else c.b = { x: Math.round(e[2] + 40), y: Math.round(e[3] + 40) };
+      lcopies.push(c);
+    }
+    state.items.push(...copies); state.links.push(...lcopies);
+    commit(); render(); selectMany(copies.map((c) => c.id), false, lcopies.filter((c) => !c.from || !c.to).map((c) => c.id));
   }
   function startMarquee(e, additive, ring) {
-    if (e) { drag = { kind: 'marquee', sx: e.clientX, sy: e.clientY, pid: e.pointerId, base: new Set(additive ? selItems : []) }; try { vp.setPointerCapture(e.pointerId); } catch (x) {} }
-    else { drag.kind = 'marquee'; drag.base = new Set(); }
+    if (e) { drag = { kind: 'marquee', sx: e.clientX, sy: e.clientY, pid: e.pointerId, base: new Set(additive ? selItems : []), lbase: new Set(additive ? selLinks : []) }; try { vp.setPointerCapture(e.pointerId); } catch (x) {} }
+    else { drag.kind = 'marquee'; drag.base = new Set(); drag.lbase = new Set(); }
     vp.classList.add('marq');
     const m = $('marq'); m.hidden = false; Object.assign(m.style, { left: drag.sx + 'px', top: drag.sy + 'px', width: '0px', height: '0px' });
     if (ring) { const r = $('ring'); r.style.left = drag.sx + 'px'; r.style.top = drag.sy + 'px'; r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); }
@@ -1133,7 +1199,9 @@ body.ro #vp, body.ro .item { cursor: grab; }
     Object.assign($('marq').style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
     const a = toWorld(x0, y0), b = toWorld(x1, y1), hits = new Set(drag.base);
     if (x1 - x0 > 3 || y1 - y0 > 3) for (const it of state.items) { const bx = box(it.id); if (bx && bx.x < b.x && bx.x + bx.w > a.x && bx.y < b.y && bx.y + bx.h > a.y) for (const g of groupOf(it.id)) hits.add(g); }
-    selItems = hits; selLink = null; paintSel();
+    const ls = new Set(drag.lbase), inR = (q) => !!q && q.x >= a.x && q.x <= b.x && q.y >= a.y && q.y <= b.y;
+    if (x1 - x0 > 3 || y1 - y0 > 3) for (const l of state.links) if ((!l.from || !l.to) && (l.from ? hits.has(l.from) : inR(l.a)) && (l.to ? hits.has(l.to) : inR(l.b))) ls.add(l.id);
+    selItems = hits; selLinks = ls; paintSel(); renderLinks();
   }
   function flash(id) { const el = els.get(id); if (!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 
@@ -1144,7 +1212,10 @@ body.ro #vp, body.ro .item { cursor: grab; }
     vp.style.backgroundPosition = `${view.x}px ${view.y}px`;
     $('zpct').textContent = Math.round(view.z * 100) + '%';
     placeSelUI(); sizeGhost();
+    if (selLinks.size) svg.querySelectorAll('.hd').forEach((c) => c.setAttribute('r', (7 / view.z).toFixed(2)));
+    if (zHit !== view.z) { zHit = view.z; const w = hitW() + 'px'; svg.querySelectorAll('.hit').forEach((p) => { p.style.strokeWidth = w; }); }
   }
+  let zHit = 0;
   let vt; const saveView = () => { clearTimeout(vt); vt = setTimeout(save, 250); };
   function zoomTo(sx, sy, z) {
     z = Math.max(0.12, Math.min(3, z));
@@ -1238,9 +1309,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     else { x = COL.worth; y = colBottom(x, 120); }
     addItem({ id: nid(), type: k, x, y, w, vals: k === 'audit' ? { mode: 'count' } : {}, text: '' }, k === 'box');
   }
-  function removeItem(id) { dropItem(id); if (arrowFrom === id) arrowFrom = null; selItems.delete(id); commit(); render(); }
-  function removeLink(id) { state.links = state.links.filter((l) => l.id !== id); selLink = null; commit(); renderLinks(); }
-  function addLink(a, b) { if (!state.links.some((l) => l.from === a && l.to === b)) { state.links.push({ id: nid(), from: a, to: b }); commit(); } renderLinks(); }
+  function removeItem(id) { dropItem(id); if (wire && (wire.fixed.id === id || wire.tgt === id)) { wire = null; vp.classList.remove('wiring'); } selItems.delete(id); commit(); render(); }
 
   function startEdit(id) {
     const el = els.get(id); const tx = el && el.querySelector('.txt'); if (!tx) return;
@@ -1293,10 +1362,10 @@ body.ro #vp, body.ro .item { cursor: grab; }
 
   // ---------- tools ----------
   function setTool(t) {
-    stopPlacing();
-    tool = t; if (t !== 'arrow') arrowFrom = null;
+    stopPlacing(); cancelWire();
+    tool = t;
     document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
-    vp.className = 'tool-' + t; paintSel();
+    vp.className = 'tool-' + t + (shiftHeld && t === 'select' ? ' shiftdown' : ''); paintSel();
   }
   document.querySelector('.tools').addEventListener('click', (e) => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 
@@ -1315,10 +1384,13 @@ body.ro #vp, body.ro .item { cursor: grab; }
       e.preventDefault(); const wp = toWorld(e.clientX, e.clientY), spec = placing; stopPlacing();
       addItem(spec.build(Math.round(wp.x), Math.round(wp.y)), spec.edit); return;
     }
-    if (t.closest('[contenteditable="true"]')) return;
+    // Arrow tool, or Shift + drag: press anywhere (even on a number field) and drag to draw an arrow
+    const wiring = (e.pointerType !== 'mouse' || e.button === 0) && !spaceDown && (tool === 'arrow' || (e.shiftKey && tool === 'select'));
+    const ce = t.closest('[contenteditable="true"]');
+    if (ce && !(wiring && ce !== ae)) return;
     if (ae && ae.isContentEditable) ae.blur();
     const pullEl = t.closest('[data-pull]');
-    if (pullEl && !spaceDown && tool !== 'hand') {
+    if (pullEl && !spaceDown && tool !== 'hand' && !wiring) {
       const el = pullEl.closest('.item'), it = el && getItem(el.dataset.id); if (!it) return;
       const dr = el.querySelector('.drawer'), inn = el.querySelector('.dr-in');
       const full = inn.offsetHeight + parseFloat(getComputedStyle(inn).marginTop || '0'), startH = it.open ? full : 0;
@@ -1328,7 +1400,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     }
     if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]')) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; if (drag && drag.timer) clearTimeout(drag.timer); drag = null; $('marq').hidden = true; vp.classList.remove('panning', 'marq'); return; }
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; if (drag && drag.timer) clearTimeout(drag.timer); drag = null; if (wire && wire.mode === 'drag') cancelWire(); $('marq').hidden = true; vp.classList.remove('panning', 'marq'); return; }
     hideHint();
     const itemEl = t.closest('.item'), linkEl = t.closest('[data-link]');
     const wp = toWorld(e.clientX, e.clientY);
@@ -1337,42 +1409,70 @@ body.ro #vp, body.ro .item { cursor: grab; }
     last = { t: dbl ? 0 : now, id: tid, x: e.clientX, y: e.clientY };
     e.preventDefault();
     if (e.button === 1 || e.button === 2 || spaceDown || tool === 'hand') { startPan(e); return; }
-    if (tool === 'arrow') {
-      if (itemEl) { const id = itemEl.dataset.id; if (!arrowFrom) { arrowFrom = id; paintSel(); } else if (arrowFrom !== id) { const a = arrowFrom; arrowFrom = null; addLink(a, id); setTool('select'); } }
-      else { arrowFrom = null; paintSel(); startPan(e); }
+    const hd = t.closest('[data-end]');
+    if (hd) {
+      // dragging the dot on the end of a selected arrow moves that end
+      const l = getLink(hd.dataset.of); if (!l) return;
+      startWire(hd.dataset.end === 'b' ? linkA(l) : linkB(l), 'drag', hd.dataset.end, l.id);
+      drag = { kind: 'wire', pid: e.pointerId }; moveWire(e.clientX, e.clientY);
+      try { vp.setPointerCapture(e.pointerId); } catch (x) {}
+      return;
+    }
+    if (wire && wire.mode === 'click') {
+      // arrow tool, second click: this spot (or the card under it) is where the arrow points
+      if (itemUnder(e.clientX, e.clientY) === wire.fixed.id) return;
+      moveWire(e.clientX, e.clientY); finishWire(); return;
+    }
+    if (wiring) {
+      const onItem = itemEl && getItem(itemEl.dataset.id);
+      drag = { kind: 'wirepend', sx: e.clientX, sy: e.clientY, pid: e.pointerId, shift: tool !== 'arrow',
+        from: onItem ? { id: onItem.id } : { p: { x: Math.round(wp.x), y: Math.round(wp.y) } },
+        on: onItem ? { kind: 'item', id: onItem.id } : linkEl ? { kind: 'link', id: linkEl.dataset.link } : null };
+      try { vp.setPointerCapture(e.pointerId); } catch (x) {}
       return;
     }
     if (tool === 'sticky') { setTool('select'); addNote('white', wp); return; }
     if (tool === 'text') { setTool('select'); addText(wp); return; }
     if (dbl && !itemEl && !linkEl) { addNote('white', wp); return; }
     if (dbl && itemEl && EDITABLE.has((getItem(tid) || {}).type)) { select({ kind: 'item', id: tid }); startEdit(tid); return; }
-    if (linkEl) { select({ kind: 'link', id: linkEl.dataset.link }); return; }
+    if (linkEl) {
+      const id = linkEl.dataset.link;
+      if (e.metaKey || e.ctrlKey) { selLinks.has(id) ? selLinks.delete(id) : selLinks.add(id); paintSel(); renderLinks(); return; }
+      const wasIn = selLinks.has(id);
+      if (!wasIn) select({ kind: 'link', id });
+      startMove(e, wp, { kind: 'link', id }, wasIn); return;
+    }
     if (itemEl) {
       const it = getItem(itemEl.dataset.id); if (!it) return;
-      if (e.shiftKey) {
-        const ids = groupOf(it.id), allIn = ids.every((i) => selItems.has(i));
-        ids.forEach((i) => (allIn ? selItems.delete(i) : selItems.add(i))); selLink = null; paintSel(); renderLinks(); return;
-      }
+      if (e.metaKey || e.ctrlKey) { toggleItem(it.id); return; }
       const wasIn = selItems.has(it.id);
       if (!wasIn) select({ kind: 'item', id: it.id });
-      const ids = [...selItems];
-      drag = { kind: 'items', start: ids.map((i) => { const x = getItem(i); return [i, x.x, x.y]; }), sx: wp.x, sy: wp.y, moved: false, pid: e.pointerId, click: it.id, wasIn };
-      for (const i of ids) { const el = els.get(i); if (el) el.classList.add('drag'); }
-      vp.setPointerCapture(e.pointerId);
+      startMove(e, wp, { kind: 'item', id: it.id }, wasIn);
       return;
     }
-    if (e.shiftKey) { startMarquee(e, true); return; }
+    if (e.metaKey || e.ctrlKey) { startMarquee(e, true); return; }
     select(null);
     if (e.pointerType !== 'touch') { startMarquee(e, false); return; }
     const pid = e.pointerId;
     drag = { kind: 'pending', sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, pid, timer: setTimeout(() => { if (drag && drag.kind === 'pending' && drag.pid === pid) startMarquee(null, false, true); }, 320) };
     try { vp.setPointerCapture(pid); } catch (x) {}
   });
+  function toggleItem(id) { const ids = groupOf(id), allIn = ids.every((i) => selItems.has(i)); ids.forEach((i) => (allIn ? selItems.delete(i) : selItems.add(i))); paintSel(); renderLinks(); }
+  function startMove(e, wp, click, wasIn) {
+    const ids = [...selItems];
+    const lstart = [...selLinks].map((id) => { const l = getLink(id); return l && [l, l.a ? { ...l.a } : null, l.b ? { ...l.b } : null]; }).filter(Boolean);
+    drag = { kind: 'items', start: ids.map((i) => { const x = getItem(i); return [i, x.x, x.y]; }), lstart, sx: wp.x, sy: wp.y, moved: false, pid: e.pointerId, click, wasIn };
+    for (const i of ids) { const el = els.get(i); if (el) el.classList.add('drag'); }
+    vp.setPointerCapture(e.pointerId);
+  }
   function startPan(e) { drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, pid: e.pointerId }; vp.classList.add('panning'); try { vp.setPointerCapture(e.pointerId); } catch (x) {} }
   vp.addEventListener('pointermove', (e) => {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; zoomTo((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d); return; }
+    if (wire && wire.mode === 'click' && !drag) { moveWire(e.clientX, e.clientY); return; }
     if (!drag || drag.pid !== e.pointerId) return;
+    if (drag.kind === 'wirepend') { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return; startWire(drag.from, 'drag'); drag.kind = 'wire'; }
+    if (drag.kind === 'wire') { moveWire(e.clientX, e.clientY); return; }
     if (drag.kind === 'pending') { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { clearTimeout(drag.timer); drag.kind = 'pan'; vp.classList.add('panning'); } else return; }
     if (drag.kind === 'marquee') { updateMarquee(e.clientX, e.clientY); return; }
     if (drag.kind === 'pull') {
@@ -1388,15 +1488,27 @@ body.ro #vp, body.ro .item { cursor: grab; }
     if (!drag.moved && Math.hypot(dx * view.z, dy * view.z) < 2) return;
     drag.moved = true;
     for (const [id, x0, y0] of drag.start) { const it = getItem(id), el = els.get(id); if (!it || !el) continue; it.x = Math.round(x0 + dx); it.y = Math.round(y0 + dy); el.style.left = it.x + 'px'; el.style.top = it.y + 'px'; }
+    for (const [l, a0, b0] of drag.lstart) { if (a0) l.a = { x: Math.round(a0.x + dx), y: Math.round(a0.y + dy) }; if (b0) l.b = { x: Math.round(b0.x + dx), y: Math.round(b0.y + dy) }; }
     renderLinks(); placeSelUI();
   });
   function endPointer(e) {
     pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null;
     if (!drag || drag.pid !== e.pointerId) return;
+    if (drag.kind === 'wirepend' || drag.kind === 'wire') {
+      const d = drag; drag = null;
+      if (e.type === 'pointercancel') { cancelWire(); return; }
+      if (d.kind === 'wire') { finishWire(); return; }
+      if (d.shift) {
+        // Shift-click without dragging still adds to / takes out of the selection
+        if (d.on && d.on.kind === 'item') toggleItem(d.on.id);
+        else if (d.on && d.on.kind === 'link') { selLinks.has(d.on.id) ? selLinks.delete(d.on.id) : selLinks.add(d.on.id); paintSel(); renderLinks(); }
+      } else startWire(d.from, 'click');
+      return;
+    }
     if (drag.kind === 'items') {
       for (const [id] of drag.start) { const el = els.get(id); if (el) el.classList.remove('drag'); }
       if (drag.moved) commit();
-      else if (drag.wasIn && selItems.size > groupOf(drag.click).length) { const c = drag.click; drag = null; select({ kind: 'item', id: c }); return; }
+      else if (drag.wasIn && selItems.size + selLinks.size > (drag.click.kind === 'item' ? groupOf(drag.click.id).length : 1)) { const c = drag.click; drag = null; select(c); return; }
     }
     else if (drag.kind === 'pull') {
       const it = getItem(drag.id), el = els.get(drag.id);
@@ -1649,10 +1761,10 @@ body.ro #vp, body.ro .item { cursor: grab; }
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selectMany(state.items.map((i) => i.id)); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selectMany(state.items.map((i) => i.id), false, state.links.filter((l) => !l.from || !l.to).map((l) => l.id)); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSel(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g') { e.preventDefault(); e.shiftKey ? ungroupSel() : groupSel(); return; }
-    if (e.key === 'Delete' || e.key === 'Backspace') { if (selItems.size) { e.preventDefault(); removeSelected(); } else if (selLink) { e.preventDefault(); removeLink(selLink); } return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (selItems.size || selLinks.size) { e.preventDefault(); removeSelected(); } return; }
     if (e.key === 'Escape') { if (placing) { stopPlacing(); return; } setTool('select'); select(null); closeMenu(); return; }
     if (e.key === ' ') { if (!spaceDown) { spaceDown = true; vp.classList.add('hand'); } e.preventDefault(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1663,6 +1775,11 @@ body.ro #vp, body.ro .item { cursor: grab; }
     else if (k === '=' || k === '+') zoomTo(c.x, c.y, view.z * 1.2); else if (k === '-' || k === '_') zoomTo(c.x, c.y, view.z / 1.2);
   });
   document.addEventListener('keyup', (e) => { if (e.key === ' ') { spaceDown = false; vp.classList.remove('hand'); } });
+  // holding Shift shows the cross cursor: Shift + drag draws an arrow
+  const setShift = (on) => { shiftHeld = on; vp.classList.toggle('shiftdown', on && tool === 'select' && canEdit()); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Shift') setShift(true); });
+  document.addEventListener('keyup', (e) => { if (e.key === 'Shift') setShift(false); });
+  addEventListener('blur', () => setShift(false));
 
   // ---------- buttons ----------
   $('zin').addEventListener('click', () => zoomTo(innerWidth / 2, innerHeight / 2, view.z * 1.2));
