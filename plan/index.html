@@ -171,6 +171,23 @@ button { font: inherit; color: inherit; }
 .trk .tr.behind .bar2 i { background: var(--ink); border-color: var(--ink); }
 .trk .st { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .trk .tr.behind .st { color: var(--ink); font-weight: 600; }
+/* KPI tracker */
+.calc .inc { flex: none; align-self: center; margin-left: 4px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 1px 7px; font-family: var(--mono); font-size: 11px; line-height: 1.5; color: var(--muted); cursor: pointer; }
+.calc .inc:hover { border-color: var(--ink); color: var(--ink); }
+.calc .inc:active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.track .who { flex: 0 1 auto; min-width: 70px; max-width: 200px; text-align: right; border-bottom: 1px dashed #D2D2D7; outline: none; cursor: text; }
+.track .who:empty::before { content: attr(data-ph); color: #C9CBD0; }
+.tkf .r { display: grid; grid-template-columns: 108px 46px minmax(0, 1fr) 46px 42px; gap: 8px; align-items: center; padding: 4px 0; font-size: 13.5px; }
+.tkf .r.h { padding: 0 0 2px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; color: var(--soft); }
+.tkf .r.h .sp { grid-column: span 2; }
+.tkf .n { font-family: var(--mono); text-align: right; }
+.tkf .p { font-family: var(--mono); font-size: 12.5px; text-align: right; }
+.tkf .l { font-family: var(--mono); font-size: 12px; color: var(--soft); text-align: right; }
+.tkf .c { text-align: right; }
+.tkf .b { height: 10px; border-radius: 999px; background: var(--gray); overflow: hidden; }
+.tkf .b i { display: block; height: 100%; min-width: 3px; border-radius: 999px; background: var(--chrome); border: 1px solid #C9CBD0; box-sizing: border-box; }
+.res em { display: block; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: #A9ACB2; margin-top: 3px; }
+.rates.r2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* "why it works" drawer on fix systems */
 .bonus, .core { padding-bottom: 24px; }
@@ -291,7 +308,7 @@ button { font: inherit; color: inherit; }
 .menu .acct span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .acct button { width: auto; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; }
 body.ro .tools, body.ro .lib, body.ro #undo, body.ro #redo, body.ro .acts .sep, body.ro #infobtn, body.ro #sharebtn, body.ro #newbtn,
-body.ro .selbar, body.ro #selframe, body.ro .item .x, body.ro .fixbtn, body.ro .hint, body.ro .value { display: none !important; }
+body.ro .selbar, body.ro #selframe, body.ro .item .x, body.ro .fixbtn, body.ro .hint, body.ro .value, body.ro .inc { display: none !important; }
 body.ro #vp, body.ro .item { cursor: grab; }
 
 /* info forms */
@@ -506,7 +523,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   };
   const COL = { goal: -1080, found: -540, audit: 0, install: 540, manage: 1080, worth: 1620 };
   const EDITABLE = new Set(['sticky', 'text', 'title', 'label', 'box']);
-  const CALC = new Set(['audit', 'gain', 'gap', 'earn', 'goal']);
+  const CALC = new Set(['audit', 'gain', 'gap', 'earn', 'goal', 'track']);
   // Library elements: [name, what it is, section]
   const ELEMENTS = {
     audit: ['Sales audit', 'Leads to jobs sold, with every drop-off', 'owner'],
@@ -514,6 +531,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     gap: ['Gap to $1M', 'What it takes to get there', 'owner'],
     timeline: ['Timeline', 'Day 1 to month 6', 'owner'],
     goal: ['Income goal', 'Set their goal, get dials a day, track it', 'team'],
+    track: ['KPI tracker', 'Dials to closed deals, with every rate', 'team'],
     earn: ['Caller earnings', 'What a cold caller could make', 'team'],
     jobsteps: ['The job', 'Dial, earn 30 seconds, book, log', 'team'],
     path: ['Where it leads', 'Setter, then closer, then sales manager', 'team'],
@@ -524,9 +542,11 @@ body.ro #vp, body.ro .item { cursor: grab; }
     jobsteps: 'The job\n1. Dial shops from our list with the dialer inside GoHighLevel.\n2. Open with the script and earn 30 seconds.\n3. Book interested owners for a free sales audit.\n4. Log every call in GoHighLevel so follow-ups happen on time.',
     path: 'Where it leads\nSetter, then closer, then sales manager. The best callers move up as Vyra grows.',
   };
-  const EST_H = { goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
+  const EST_H = { track: 560, goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
   const STORE = 'vyra-boards-v1';
   // Sales audit: "count" = he gives how many a month; "pct" = he gives the rate at each step.
+  // KPI tracker steps: [key, label, example]. Each step can't be more than the one before it.
+  const TRACK = [['dials', 'Dials', '256'], ['ans', 'Answered', '33'], ['own', 'Spoke to owner', '15'], ['offer', 'Heard the offer', '10'], ['booked', 'Booked', '4'], ['closed', 'Closed', '1']];
   const AUDIT_DEFS = {
     count: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked a month', '84', ''], ['ran', 'Ran a month', '76', ''], ['quoted', 'Quoted a month', '64', ''], ['closed', 'Sold a month', '26', ''], ['ticket', 'Average ticket', '9,000', '$']],
     pct: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked, % of leads', '70', '%'], ['ran', 'Ran, % of booked', '90', '%'], ['quoted', 'Quoted, % of ran', '85', '%'], ['closed', 'Closed, % of quoted', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']],
@@ -866,6 +886,12 @@ body.ro #vp, body.ro .item { cursor: grab; }
         + '<div class="sub-h">Track this month</div>'
         + ins(it, [['sd', 'Days worked so far', '8', ''], ['sdi', 'Dials so far', '1,000', ''], ['sb', 'Booked so far', '10', ''], ['sc', 'Deals so far', '2', '']], 'c2')
         + '<div class="trk" data-trk></div>';
+      case 'track': {
+        // Counts typed in, or tapped up one at a time with +1 while calling
+        const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {};
+        return `<div class="row"><span class="cn">KPI tracker</span><span class="tag who" contenteditable="true" spellcheck="false" data-k="who" data-ph="Name · this week">${esc(v.who)}</span></div>`
+          + '<div class="ins">' + TRACK.map(([k, label, ph]) => `<div class="in"><label>${label}</label><div class="iv"><span class="fx" contenteditable="true" spellcheck="false" inputmode="decimal" data-k="${k}" data-ph="${ph}">${esc(v[k])}</span><button class="inc" type="button" data-inc="${k}" title="Add 1">+1</button></div></div>`).join('') + '</div>' + out;
+      }
       case 'earn': return `<div class="row"><span class="cn">What you could make</span><span class="tag">Example</span></div>` + ins(it, [['dials', 'Dials a day', '200', ''], ['days', 'Days a month', '20', ''], ['book', 'Booked, of dials', '1', '%'], ['close', 'Closed, of booked', '5', '%'], ['deal', 'Deal size', '20,000', '$'], ['comm', 'Commission', '10', '%'], ['per', 'Per booked call', '0', '$']]) + out;
       case 'stat': { const v = it.vals || {}; return `<span class="fx sn" contenteditable="true" spellcheck="false" data-k="n" data-ph="$200K">${esc(v.n)}</span><span class="fx sl" contenteditable="true" spellcheck="false" data-k="l" data-ph="Added a year">${esc(v.l)}</span>`; }
       case 'timeline': {
@@ -990,6 +1016,30 @@ body.ro #vp, body.ro .item { cursor: grab; }
         const sc = g('sc');
         if (sc >= 0 && C > 0) t += `<div class="note">Earned so far: <b>${money(sc * C)}</b>${G > 0 ? ` of ${money(G)}` : ''}.</div>`;
         trk.innerHTML = t;
+      }
+    } else if (it.type === 'track') {
+      const D = g('dials');
+      if (!(D > 0)) h = '<div class="note">Type your dials, or tap <b>+1</b> on each one as you call.</div>';
+      else {
+        const rows = [{ n: 'Dials', v: D }]; let err = '', missing = '';
+        for (const [k, name] of TRACK.slice(1)) {
+          const raw = g(k), prev = rows[rows.length - 1];
+          if (!(raw >= 0)) { missing = name; break; }
+          if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).`; break; }
+          rows.push({ n: name, v: raw, rate: prev.v > 0 ? raw / prev.v * 100 : NaN, lost: prev.v - raw });
+        }
+        h = '<div class="tkf"><div class="r h"><span></span><span class="c">total</span><span class="sp">made it from the step before</span><span class="c">lost</span></div>'
+          + rows.map((r, i) => `<div class="r"><span>${r.n}</span><span class="n">${nf(r.v)}</span>${i ? `<span class="b"><i style="width:${r.rate >= 0 ? Math.max(0, Math.min(100, r.rate)) : 0}%"></i></span><span class="p">${r.rate >= 0 ? f1(r.rate) + '%' : '—'}</span><span class="l">${r.lost > 0 ? '−' + nf(r.lost) : '0'}</span>` : '<span></span><span></span><span></span>'}</div>`).join('') + '</div>';
+        const at = (k) => { const i = TRACK.findIndex((x) => x[0] === k); return rows[i] ? rows[i].v : NaN; };
+        const ans = at('ans'), bk = at('booked'), cl = at('closed');
+        const pct = (a, b) => (a >= 0 && b > 0 ? f1(a / b * 100) + '%' : '—');
+        h += `<div class="res"><div><small>Answer rate</small><b>${pct(ans, D)}</b><em>${ans >= 0 ? `${nf(ans)} of ${nf(D)} dials` : 'needs answered'}</em></div>`
+          + `<div><small>Answer to book</small><b>${pct(bk, ans)}</b><em>${bk >= 0 && ans > 0 ? `${nf(bk)} of ${nf(ans)} answered` : 'needs booked'}</em></div>`
+          + `<div><small>Close rate</small><b>${pct(cl, bk)}</b><em>${cl >= 0 && bk > 0 ? `${nf(cl)} of ${nf(bk)} booked` : bk === 0 ? 'nothing booked yet' : 'needs closed'}</em></div></div>`;
+        h += `<div class="rates r2"><div class="rt"><small>Dials to book 1 call</small><b>${bk > 0 ? nf(D / bk) : '—'}</b><em>${bk > 0 ? `${nf(D)} dials ÷ ${nf(bk)} booked` : 'no calls booked yet'}</em></div>`
+          + `<div class="rt"><small>Dials to close 1 deal</small><b>${cl > 0 ? nf(D / cl) : '—'}</b><em>${cl > 0 ? `${nf(D)} dials ÷ ${nf(cl)} closed` : 'no deals closed yet'}</em></div></div>`;
+        if (err) h += `<div class="note warn">${err}</div>`;
+        else if (missing) h += `<div class="note">Type <b>${missing.toLowerCase()}</b> to keep going.</div>`;
       }
     } else if (it.type === 'earn') {
       const D = g('dials'), days = g('days'), bk = g('book'), cl = g('close'), deal = g('deal'), cm = g('comm'), per = g('per');
@@ -1398,7 +1448,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
       drag = { kind: 'pull', id: it.id, sy: e.clientY, startH, full, h: startH, lastH: el.offsetHeight, moved: false, pid: e.pointerId };
       e.preventDefault(); vp.setPointerCapture(e.pointerId); return;
     }
-    if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]')) return;
+    if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]') || t.closest('[data-inc]')) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; if (drag && drag.timer) clearTimeout(drag.timer); drag = null; if (wire && wire.mode === 'drag') cancelWire(); $('marq').hidden = true; vp.classList.remove('panning', 'marq'); return; }
     hideHint();
@@ -1545,6 +1595,15 @@ body.ro #vp, body.ro .item { cursor: grab; }
     const md = e.target.closest('[data-mode]');
     if (md) { const el = md.closest('.item'), it = el && getItem(el.dataset.id); if (it && auditMode(it) !== md.dataset.mode) { const before = heights(); it.vals = { ...(it.vals || {}), mode: md.dataset.mode }; render(); reflow(before); renderLinks(); commit(); } return; }
     const d = e.target.closest('[data-del]'); if (d) { removeItem(d.dataset.del); return; }
+    const inc = e.target.closest('[data-inc]');
+    if (inc) {
+      const el = inc.closest('.item'), it = el && getItem(el.dataset.id); if (!it || !canEdit()) return;
+      if (!it.vals || Array.isArray(it.vals)) it.vals = {};
+      const k = inc.dataset.inc, now = num(it.vals[k]);
+      it.vals[k] = (Math.round(now >= 0 ? now : 0) + 1).toLocaleString('en-US');
+      const f = el.querySelector(`[data-k="${k}"]`); if (f) f.textContent = it.vals[k];
+      const oldH = el.offsetHeight; compute(it, el); pushFrom(it.id, oldH, el.offsetHeight); renderLinks(); placeSelUI(); commit(); return;
+    }
     const f = e.target.closest('[data-fix]'); if (f && !f.disabled) { const ex = state.items.find((i) => i.type === 'bonus' && i.ref === f.dataset.fix); if (ex) focusItem(ex.id); else startPlacing(bonusSpec(f.dataset.fix), null, e); }
   });
   world.addEventListener('input', (e) => {
