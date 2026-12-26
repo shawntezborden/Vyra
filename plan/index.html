@@ -546,11 +546,11 @@ body.ro #vp, body.ro .item { cursor: grab; }
     jobsteps: 'The job\n1. Dial shops from our list with the dialer inside GoHighLevel.\n2. Open with the script and earn 30 seconds.\n3. Book interested owners for a free sales audit.\n4. Log every call in GoHighLevel so follow-ups happen on time.',
     path: 'Where it leads\nSetter, then closer, then sales manager. The best callers move up as Vyra grows.',
   };
-  const EST_H = { track: 560, goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
+  const EST_H = { track: 700, goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
   const STORE = 'vyra-boards-v1';
   // Sales audit: "count" = he gives how many a month; "pct" = he gives the rate at each step.
   // KPI tracker steps: [key, label, example]. Each step can't be more than the one before it.
-  const TRACK = [['dials', 'Dials', '256'], ['ans', 'Answered', '33'], ['own', 'Spoke to owner', '15'], ['offer', 'Heard the offer', '10'], ['booked', 'Booked', '4'], ['closed', 'Closed', '1']];
+  const TRACK = [['dials', 'Dials', '256'], ['ans', 'Receptionist', '33'], ['own', 'Owner', '15'], ['offer', 'Heard offer', '10'], ['booked', 'Booked', '4'], ['noshow', 'No shows', '0'], ['closed', 'Closed', '1']];
   const AUDIT_DEFS = {
     count: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked a month', '84', ''], ['ran', 'Ran a month', '76', ''], ['quoted', 'Quoted a month', '64', ''], ['closed', 'Sold a month', '26', ''], ['ticket', 'Average ticket', '9,000', '$']],
     pct: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked, % of leads', '70', '%'], ['ran', 'Ran, % of booked', '90', '%'], ['quoted', 'Quoted, % of ran', '85', '%'], ['closed', 'Closed, % of quoted', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']],
@@ -1127,21 +1127,31 @@ body.ro #vp, body.ro .item { cursor: grab; }
       const D = g('dials');
       if (!(D > 0)) h = '<div class="note">Type your dials, or tap <b>+1</b> on each one as you call.</div>';
       else {
-        const rows = [{ n: 'Dials', v: D }]; let err = '', missing = '';
+        // Funnel: dials, receptionist, owner, heard offer, booked, showed up (booked minus no shows), closed
+        const rows = [{ k: 'dials', n: 'Dials', v: D }]; let err = '', missing = '';
+        const nsRaw = g('noshow'), ns = nsRaw >= 0 ? nsRaw : 0; // a blank no-show count means none yet
         for (const [k, name] of TRACK.slice(1)) {
-          const raw = g(k), prev = rows[rows.length - 1];
+          const prev = rows[rows.length - 1];
+          if (k === 'noshow') {
+            if (ns > prev.v) { err = `No shows (${nf(ns)}) can't be more than booked (${nf(prev.v)}).`; break; }
+            const sh = prev.v - ns;
+            rows.push({ k: 'showed', n: 'Showed up', v: sh, rate: prev.v > 0 ? sh / prev.v * 100 : NaN, lost: ns });
+            continue;
+          }
+          const raw = g(k);
           if (!(raw >= 0)) { missing = name; break; }
-          if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).`; break; }
-          rows.push({ n: name, v: raw, rate: prev.v > 0 ? raw / prev.v * 100 : NaN, lost: prev.v - raw });
+          if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).` + (k === 'own' ? ' If the owner picked up, count it under receptionist too.' : ''); break; }
+          rows.push({ k, n: name, v: raw, rate: prev.v > 0 ? raw / prev.v * 100 : NaN, lost: prev.v - raw });
         }
         h = '<div class="tkf"><div class="r h"><span></span><span class="c">total</span><span class="sp">made it from the step before</span><span class="c">lost</span></div>'
           + rows.map((r, i) => `<div class="r"><span>${r.n}</span><span class="n">${nf(r.v)}</span>${i ? `<span class="b"><i style="width:${r.rate >= 0 ? Math.max(0, Math.min(100, r.rate)) : 0}%"></i></span><span class="p">${r.rate >= 0 ? f1(r.rate) + '%' : '—'}</span><span class="l">${r.lost > 0 ? '−' + nf(r.lost) : '0'}</span>` : '<span></span><span></span><span></span>'}</div>`).join('') + '</div>';
-        const at = (k) => { const i = TRACK.findIndex((x) => x[0] === k); return rows[i] ? rows[i].v : NaN; };
-        const ans = at('ans'), bk = at('booked'), cl = at('closed');
+        const at = (k) => { const r = rows.find((x) => x.k === k); return r ? r.v : NaN; };
+        const ans = at('ans'), bk = at('booked'), sh = at('showed'), cl = at('closed');
         const pct = (a, b) => (a >= 0 && b > 0 ? f1(a / b * 100) + '%' : '—');
-        h += `<div class="res"><div><small>Answer rate</small><b>${pct(ans, D)}</b><em>${ans >= 0 ? `${nf(ans)} of ${nf(D)} dials` : 'needs answered'}</em></div>`
+        h += `<div class="res r4"><div><small>Answer rate</small><b>${pct(ans, D)}</b><em>${ans >= 0 ? `${nf(ans)} of ${nf(D)} dials` : 'needs receptionist'}</em></div>`
           + `<div><small>Answer to book</small><b>${pct(bk, ans)}</b><em>${bk >= 0 && ans > 0 ? `${nf(bk)} of ${nf(ans)} answered` : 'needs booked'}</em></div>`
-          + `<div><small>Close rate</small><b>${pct(cl, bk)}</b><em>${cl >= 0 && bk > 0 ? `${nf(cl)} of ${nf(bk)} booked` : bk === 0 ? 'nothing booked yet' : 'needs closed'}</em></div></div>`;
+          + `<div><small>Show rate</small><b>${pct(sh, bk)}</b><em>${sh >= 0 && bk > 0 ? `${nf(ns)} no show${ns === 1 ? '' : 's'}` : bk === 0 ? 'nothing booked yet' : 'needs booked'}</em></div>`
+          + `<div><small>Close rate</small><b>${pct(cl, sh)}</b><em>${cl >= 0 && sh > 0 ? `${nf(cl)} of ${nf(sh)} that showed` : sh === 0 ? 'no calls showed yet' : 'needs closed'}</em></div></div>`;
         h += `<div class="rates r2"><div class="rt"><small>Dials to book 1 call</small><b>${bk > 0 ? nf(D / bk) : '—'}</b><em>${bk > 0 ? `${nf(D)} dials ÷ ${nf(bk)} booked` : 'no calls booked yet'}</em></div>`
           + `<div class="rt"><small>Dials to close 1 deal</small><b>${cl > 0 ? nf(D / cl) : '—'}</b><em>${cl > 0 ? `${nf(D)} dials ÷ ${nf(cl)} closed` : 'no deals closed yet'}</em></div></div>`;
         if (err) h += `<div class="note warn">${err}</div>`;
