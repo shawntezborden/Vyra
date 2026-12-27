@@ -754,7 +754,8 @@ body.ro #vp, body.ro .item { cursor: grab; }
     if (kind === 'client') return (i.shop || '').trim() || 'Client plan';
     if (kind === 'hire') return (i.name || '').trim() ? `Hire: ${i.name.trim()}` : 'Cold caller hire';
     const b = store.boards[store.cur];
-    return (b && b.title) || 'Blank canvas';
+    // a blank canvas keeps the name it was saved with (set when it was made for someone)
+    return (b && (b.title || (b.name && b.name !== 'Untitled canvas' ? b.name : ''))) || 'Blank canvas';
   }
   function save() {
     const b = store.boards[store.cur]; if (!b) return;
