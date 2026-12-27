@@ -188,6 +188,28 @@ button { font: inherit; color: inherit; }
 .tkf .b i { display: block; height: 100%; min-width: 3px; border-radius: 999px; background: var(--chrome); border: 1px solid #C9CBD0; box-sizing: border-box; }
 .res em { display: block; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: #A9ACB2; margin-top: 3px; }
 .rates.r2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* KPI tracker: submit the day, pick a period, past days */
+.track .logbar { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.track .logbtn { border: 0; border-radius: 999px; padding: 8px 16px; background: var(--ink); color: #fff; font: 600 13px/1 "Geist", sans-serif; letter-spacing: -0.005em; cursor: pointer; }
+.track .logbtn:hover { background: #2A2A2F; }
+.track .logbtn:active { transform: translateY(1px); }
+.track .logfor { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.track .logday { border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: #fff; font: 12.5px var(--mono); color: var(--ink); cursor: pointer; }
+.track .logst { flex: 1 1 100%; font-size: 12.5px; color: var(--muted); }
+.track .logst.warn { color: var(--ink); font-weight: 600; }
+.track .undo { border: 0; background: none; padding: 0; margin-left: 2px; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.track .per { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.track .per button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px; font: 12px/1.3 var(--mono); color: var(--muted); cursor: pointer; }
+.track .per button:hover { border-color: var(--ink); color: var(--ink); }
+.track .per button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.track .perlab { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--soft); }
+.track .tkd { margin-top: 14px; }
+.track .tkd .dr { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px 58px 64px; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line-2); font-size: 13px; }
+.track .tkd .dr.h { border-top: 0; padding-top: 0; font-family: var(--mono); font-size: 10.5px; color: var(--soft); }
+.track .tkd .dr > span:not(:first-child) { text-align: right; font-family: var(--mono); }
+.track .dx { justify-self: end; border: 1px solid transparent; background: none; border-radius: 999px; padding: 1px 7px; font: 12px/1.4 var(--mono); color: var(--soft); cursor: pointer; }
+.track .dx:hover { border-color: var(--line); color: var(--ink); }
+.track .dx.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 /* "why it works" drawer on fix systems */
 .bonus, .core { padding-bottom: 24px; }
@@ -311,7 +333,7 @@ button { font: inherit; color: inherit; }
 .menu .acct span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .acct button { width: auto; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; }
 body.ro .tools, body.ro .lib, body.ro #undo, body.ro #redo, body.ro .acts .sep, body.ro #infobtn, body.ro #sharebtn, body.ro #newbtn,
-body.ro .selbar, body.ro #selframe, body.ro .item .x, body.ro .fixbtn, body.ro .hint, body.ro .value, body.ro .inc { display: none !important; }
+body.ro .selbar, body.ro #selframe, body.ro .item .x, body.ro .fixbtn, body.ro .hint, body.ro .value, body.ro .inc, body.ro .track .logbar, body.ro .track .dx { display: none !important; }
 body.ro #vp, body.ro .item { cursor: grab; }
 
 /* info forms */
@@ -546,11 +568,75 @@ body.ro #vp, body.ro .item { cursor: grab; }
     jobsteps: 'The job\n1. Dial shops from our list with the dialer inside GoHighLevel.\n2. Open with the script and earn 30 seconds.\n3. Book interested owners for a free sales audit.\n4. Log every call in GoHighLevel so follow-ups happen on time.',
     path: 'Where it leads\nSetter, then closer, then sales manager. The best callers move up as Vyra grows.',
   };
-  const EST_H = { track: 700, goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
+  const EST_H = { track: 860, goal: 620, audit: 470, gain: 300, gap: 230, earn: 440, timeline: 150, stat: 150, box: 120, jobsteps: 190, path: 120, sticky: 190, text: 44, problem: 190, bonus: 150 };
   const STORE = 'vyra-boards-v1';
   // Sales audit: "count" = he gives how many a month; "pct" = he gives the rate at each step.
   // KPI tracker steps: [key, label, example]. Each step can't be more than the one before it.
   const TRACK = [['dials', 'Dials', '256'], ['ans', 'Receptionist', '33'], ['own', 'Owner', '15'], ['offer', 'Heard offer', '10'], ['booked', 'Booked', '4'], ['noshow', 'No shows', '0'], ['closed', 'Closed', '1']];
+  // KPI tracker log. it.log = { 'YYYY-MM-DD': { dials, ans, own, offer, booked, noshow, closed } } is what was submitted each day.
+  // The boxes (it.vals) hold what hasn't been submitted yet. Submit adds the boxes to a day and empties them,
+  // so nothing gets counted twice and nothing is lost. Days are the submitter's own dates; weeks run Monday to Sunday.
+  const TRACK_KEYS = TRACK.map(([k]) => k);
+  const PERIODS = [['day', 'Today'], ['week', 'Week'], ['month', 'Month'], ['all', 'All']];
+  const trackPer = new Map(), trackDay = new Map(), trackUndo = new Map(), trackDel = new Map();   // this browser only, per canvas + card
+  const tkey = (it) => (store.cur || '') + '/' + it.id;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const dayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const keyDate = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; };
+  const dayLabel = (k) => keyDate(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const isDayKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
+  const cleanN = (x) => { const n = num(x); return n > 0 ? Math.round(n) : 0; };
+  const logOf = (it) => (it.log && typeof it.log === 'object' && !Array.isArray(it.log)) ? it.log : {};
+  function boxNums(it) { const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {}, o = {}; for (const k of TRACK_KEYS) o[k] = cleanN(v[k]); return o; }
+  function perRange(per, today) {
+    const t = keyDate(today);
+    if (per === 'day') return [today, today];
+    if (per === 'week') { const s = addDays(t, -((t.getDay() + 6) % 7)); return [dayKey(s), dayKey(addDays(s, 6))]; }
+    if (per === 'month') return [dayKey(new Date(t.getFullYear(), t.getMonth(), 1)), dayKey(new Date(t.getFullYear(), t.getMonth() + 1, 0))];
+    return null;
+  }
+  function perText(per, today) {
+    const r = perRange(per, today);
+    if (per === 'day') return dayLabel(today);
+    if (per === 'week') return `${dayLabel(r[0])} – ${dayLabel(r[1])}`;
+    if (per === 'month') return keyDate(today).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    return 'Every day';
+  }
+  // Totals for a period: submitted days in it, plus the boxes if the day they'll be submitted for is in it
+  function trackTotals(it, per) {
+    const today = dayKey(new Date()), r = perRange(per, today), log = logOf(it), inR = (d) => !r || (d >= r[0] && d <= r[1]);
+    const tot = {}; for (const k of TRACK_KEYS) tot[k] = 0;
+    const days = Object.keys(log).filter((d) => isDayKey(d) && log[d] && typeof log[d] === 'object' && inR(d)).sort().reverse();
+    for (const d of days) for (const k of TRACK_KEYS) tot[k] += cleanN(log[d][k]);
+    const box = boxNums(it), boxAny = TRACK_KEYS.some((k) => box[k] > 0), bday = trackDay.get(tkey(it)) || today;
+    if (inR(bday)) for (const k of TRACK_KEYS) tot[k] += box[k];
+    return { tot, days, today, box, boxAny };
+  }
+  // The first step that's more than the step before it, as a sentence ('' when the numbers line up)
+  function funnelErr(o) {
+    let prev = o.dials, prevName = 'dials';
+    for (const [k, name] of TRACK.slice(1)) {
+      if (k === 'noshow') { if (o.noshow > o.booked) return `No shows (${nf(o.noshow)}) can't be more than booked (${nf(o.booked)}).`; prev = o.booked - o.noshow; prevName = 'showed up'; continue; }
+      if (o[k] > prev) return `${name} (${nf(o[k])}) can't be more than ${prevName} (${nf(prev)}).` + (k === 'own' ? ' If the owner picked up, count it under receptionist too.' : '');
+      prev = o[k]; prevName = name.toLowerCase();
+    }
+    return '';
+  }
+  function dayOptions(it) {
+    const now = new Date(), pick = trackDay.get(tkey(it)) || dayKey(now);
+    let h = '';
+    for (let i = 0; i < 7; i++) { const k = dayKey(addDays(now, -i)); h += `<option value="${k}"${k === pick ? ' selected' : ''}>${i === 0 ? 'Today' : i === 1 ? 'Yesterday' : dayLabel(k)}</option>`; }
+    return h;
+  }
+  function trackStatus(it, el, T) {
+    const st = el.querySelector('[data-logst]'); if (!st) return;
+    const u = trackUndo.get(tkey(it)); st.classList.remove('warn');
+    if (T.boxAny) st.textContent = 'Not submitted yet.';
+    else if (u) st.innerHTML = `Saved to ${u.day === T.today ? 'today' : dayLabel(u.day)}. <button class="undo" type="button" data-undo>Undo</button>`;
+    else if (logOf(it)[T.today]) st.textContent = 'Today is saved.';
+    else st.textContent = 'Submit when you’re done for the day.';
+  }
   const AUDIT_DEFS = {
     count: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked a month', '84', ''], ['ran', 'Ran a month', '76', ''], ['quoted', 'Quoted a month', '64', ''], ['closed', 'Sold a month', '26', ''], ['ticket', 'Average ticket', '9,000', '$']],
     pct: [['leads', 'Leads a month', '120', ''], ['booked', 'Booked, % of leads', '70', '%'], ['ran', 'Ran, % of booked', '90', '%'], ['quoted', 'Quoted, % of ran', '85', '%'], ['closed', 'Closed, % of quoted', '40', '%'], ['ticket', 'Average ticket', '9,000', '$']],
@@ -994,10 +1080,13 @@ body.ro #vp, body.ro .item { cursor: grab; }
         + ins(it, [['sd', 'Days worked so far', '8', ''], ['sdi', 'Dials so far', '1,000', ''], ['sb', 'Booked so far', '10', ''], ['sc', 'Deals so far', '2', '']], 'c2')
         + '<div class="trk" data-trk></div>';
       case 'track': {
-        // Counts typed in, or tapped up one at a time with +1 while calling
-        const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {};
-        return `<div class="row"><span class="cn">KPI tracker</span><span class="tag who" contenteditable="true" spellcheck="false" data-k="who" data-ph="Name · this week">${esc(v.who)}</span></div>`
-          + '<div class="ins">' + TRACK.map(([k, label, ph]) => `<div class="in"><label>${label}</label><div class="iv"><span class="fx" contenteditable="true" spellcheck="false" inputmode="decimal" data-k="${k}" data-ph="${ph}">${esc(v[k])}</span><button class="inc" type="button" data-inc="${k}" title="Add 1">+1</button></div></div>`).join('') + '</div>' + out;
+        // Counts typed in, or tapped up one at a time with +1 while calling. Submit saves them to the day and empties the boxes.
+        const v = (it.vals && !Array.isArray(it.vals)) ? it.vals : {}, per = trackPer.get(tkey(it)) || 'day';
+        return `<div class="row"><span class="cn">KPI tracker</span><span class="tag who" contenteditable="true" spellcheck="false" data-k="who" data-ph="Name">${esc(v.who)}</span></div>`
+          + '<div class="ins">' + TRACK.map(([k, label, ph]) => `<div class="in"><label>${label}</label><div class="iv"><span class="fx" contenteditable="true" spellcheck="false" inputmode="decimal" data-k="${k}" data-ph="${ph}">${esc(v[k])}</span><button class="inc" type="button" data-inc="${k}" title="Add 1">+1</button></div></div>`).join('') + '</div>'
+          + `<div class="logbar"><button class="logbtn" type="button" data-log>Submit day</button><label class="logfor">for <select class="logday" data-logday aria-label="Day to submit for">${dayOptions(it)}</select></label><span class="logst" data-logst></span></div>`
+          + `<div class="per">${PERIODS.map(([k, n]) => `<button type="button" data-per="${k}" aria-pressed="${k === per}">${n}</button>`).join('')}<span class="perlab">${perText(per, dayKey(new Date()))}</span></div>`
+          + out;
       }
       case 'earn': return `<div class="row"><span class="cn">What you could make</span><span class="tag">Example</span></div>` + ins(it, [['dials', 'Dials a day', '200', ''], ['days', 'Days a month', '20', ''], ['book', 'Booked, of dials', '1', '%'], ['close', 'Closed, of booked', '5', '%'], ['deal', 'Deal size', '20,000', '$'], ['comm', 'Commission', '10', '%'], ['per', 'Per booked call', '0', '$']]) + out;
       case 'stat': { const v = it.vals || {}; return `<span class="fx sn" contenteditable="true" spellcheck="false" data-k="n" data-ph="$200K">${esc(v.n)}</span><span class="fx sl" contenteditable="true" spellcheck="false" data-k="l" data-ph="Added a year">${esc(v.l)}</span>`; }
@@ -1125,12 +1214,13 @@ body.ro #vp, body.ro .item { cursor: grab; }
         trk.innerHTML = t;
       }
     } else if (it.type === 'track') {
-      const D = g('dials');
-      if (!(D > 0)) h = '<div class="note">Type your dials, or tap <b>+1</b> on each one as you call.</div>';
+      // Everything below is for the period picked: submitted days in it, plus the boxes not submitted yet. A blank box counts as 0.
+      const per = trackPer.get(tkey(it)) || 'day', T = trackTotals(it, per), o = T.tot, D = o.dials, ns = o.noshow;
+      trackStatus(it, el, T);
+      if (!(D > 0)) h = `<div class="note">${per === 'day' ? 'Type your dials, or tap <b>+1</b> on each one as you call.' : per === 'all' ? 'No days submitted yet.' : `No dials this ${per} yet.`}</div>`;
       else {
         // Funnel: dials, receptionist, owner, heard offer, booked, showed up (booked minus no shows), closed
         const rows = [{ k: 'dials', n: 'Dials', v: D }]; let err = '', missing = '';
-        const nsRaw = g('noshow'), ns = nsRaw >= 0 ? nsRaw : 0; // a blank no-show count means none yet
         for (const [k, name] of TRACK.slice(1)) {
           const prev = rows[rows.length - 1];
           if (k === 'noshow') {
@@ -1139,8 +1229,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
             rows.push({ k: 'showed', n: 'Showed up', v: sh, rate: prev.v > 0 ? sh / prev.v * 100 : NaN, lost: ns });
             continue;
           }
-          const raw = g(k);
-          if (!(raw >= 0)) { missing = name; break; }
+          const raw = o[k];
           if (raw > prev.v) { err = `${name} (${nf(raw)}) can't be more than ${prev.n.toLowerCase()} (${nf(prev.v)}).` + (k === 'own' ? ' If the owner picked up, count it under receptionist too.' : ''); break; }
           rows.push({ k, n: name, v: raw, rate: prev.v > 0 ? raw / prev.v * 100 : NaN, lost: prev.v - raw });
         }
@@ -1157,6 +1246,13 @@ body.ro #vp, body.ro .item { cursor: grab; }
           + `<div class="rt"><small>Dials to close 1 deal</small><b>${cl > 0 ? nf(D / cl) : '—'}</b><em>${cl > 0 ? `${nf(D)} dials ÷ ${nf(cl)} closed` : 'no deals closed yet'}</em></div></div>`;
         if (err) h += `<div class="note warn">${err}</div>`;
         else if (missing) h += `<div class="note">Type <b>${missing.toLowerCase()}</b> to keep going.</div>`;
+      }
+      // Each submitted day in the period, newest first
+      if (per !== 'day' && T.days.length) {
+        const log = logOf(it), show = T.days.slice(0, 62), del = trackDel.get(tkey(it));
+        h += '<div class="tkd"><div class="dr h"><span>Day</span><span>Dials</span><span>Booked</span><span>Closed</span><span></span></div>'
+          + show.map((d) => `<div class="dr"><span>${dayLabel(d)}</span><span>${nf(cleanN(log[d].dials))}</span><span>${nf(cleanN(log[d].booked))}</span><span>${nf(cleanN(log[d].closed))}</span><button class="dx${del === d ? ' on' : ''}" type="button" data-dday="${d}" title="Delete this day">${del === d ? 'Delete?' : '×'}</button></div>`).join('')
+          + (T.days.length > show.length ? `<div class="note">${T.days.length - show.length} earlier days not shown.</div>` : '') + '</div>';
       }
     } else if (it.type === 'earn') {
       const D = g('dials'), days = g('days'), bk = g('book'), cl = g('close'), deal = g('deal'), cm = g('comm'), per = g('per');
@@ -1541,7 +1637,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   vp.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button > 2) return;
     const t = e.target, ae = document.activeElement;
-    if (!canEdit() && !t.closest('[data-pull]')) {
+    if (!canEdit() && !t.closest('[data-pull], .track .per')) {
       // Shared canvases are view only: any drag moves around, pinch zooms.
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; drag = null; vp.classList.remove('panning'); return; }
@@ -1565,7 +1661,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
       drag = { kind: 'pull', id: it.id, sy: e.clientY, startH, full, h: startH, lastH: el.offsetHeight, moved: false, pid: e.pointerId };
       e.preventDefault(); vp.setPointerCapture(e.pointerId); return;
     }
-    if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]') || t.closest('[data-inc]')) return;
+    if (t.closest('.x') || t.closest('.fixbtn') || t.closest('[data-mode]') || t.closest('[data-inc]') || t.closest('.track .logbar, .track .per, [data-dday]')) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: view.z }; if (drag && drag.timer) clearTimeout(drag.timer); drag = null; if (wire && wire.mode === 'drag') cancelWire(); $('marq').hidden = true; vp.classList.remove('panning', 'marq'); return; }
     hideHint();
@@ -1722,6 +1818,15 @@ body.ro #vp, body.ro .item { cursor: grab; }
       const f = el.querySelector(`[data-k="${k}"]`); if (f) f.textContent = it.vals[k];
       const oldH = el.offsetHeight; compute(it, el); pushFrom(it.id, oldH, el.offsetHeight); renderLinks(); placeSelUI(); commit(); return;
     }
+    // KPI tracker: period, submit, undo, delete a day
+    const pr = e.target.closest('[data-per]');
+    if (pr) { const el = pr.closest('.item'), it = el && getItem(el.dataset.id); if (!it) return; trackPer.set(tkey(it), pr.dataset.per); trackDel.delete(tkey(it)); rerender(it); renderLinks(); placeSelUI(); return; }
+    const lg = e.target.closest('[data-log]');
+    if (lg) { const el = lg.closest('.item'), it = el && getItem(el.dataset.id); if (it && canEdit()) submitTrack(it, el); return; }
+    const ud = e.target.closest('[data-undo]');
+    if (ud) { const el = ud.closest('.item'), it = el && getItem(el.dataset.id); if (it && canEdit()) undoTrack(it, el); return; }
+    const dd = e.target.closest('[data-dday]');
+    if (dd) { const el = dd.closest('.item'), it = el && getItem(el.dataset.id); if (it && canEdit()) deleteTrackDay(it, el, dd); return; }
     const f = e.target.closest('[data-fix]'); if (f && !f.disabled) { const ex = state.items.find((i) => i.type === 'bonus' && i.ref === f.dataset.fix); if (ex) focusItem(ex.id); else startPlacing(bonusSpec(f.dataset.fix), null, e); }
   });
   world.addEventListener('input', (e) => {
@@ -1731,6 +1836,66 @@ body.ro #vp, body.ro .item { cursor: grab; }
     const oldH = el.offsetHeight; it.vals[f.dataset.k] = f.textContent.trim(); compute(it, el); pushFrom(it.id, oldH, el.offsetHeight); renderLinks(); placeSelUI(); save();
   });
   world.addEventListener('focusout', (e) => { if (e.target.closest('[data-k]')) commit(); setTimeout(flushRender, 0); });
+  // Which day the boxes get submitted for (today unless they pick an earlier day they forgot to submit)
+  world.addEventListener('change', (e) => {
+    const s = e.target.closest('[data-logday]'); if (!s) return;
+    const el = s.closest('.item'), it = el && getItem(el.dataset.id); if (!it) return;
+    if (s.value === dayKey(new Date())) trackDay.delete(tkey(it)); else trackDay.set(tkey(it), s.value);
+    compute(it, el); renderLinks();
+  });
+  function rerender(it) {
+    const el = els.get(it.id); if (!el) return null;
+    el.innerHTML = inner(it) + `<button class="x" type="button" data-del="${it.id}" aria-label="Delete">×</button>`;
+    if (CALC.has(it.type)) compute(it, el);
+    if (!canEdit()) el.querySelectorAll('[contenteditable="true"]').forEach((e) => e.setAttribute('contenteditable', 'false'));
+    return el;
+  }
+  function trackChanged(it, el, oldH) { rerender(it); pushFrom(it.id, oldH, el.offsetHeight); renderLinks(); placeSelUI(); commit(); }
+  function submitTrack(it, el) {
+    const k0 = tkey(it), box = boxNums(it), st = el.querySelector('[data-logst]');
+    const say = (t) => { if (st) { st.textContent = t; st.classList.add('warn'); } };
+    if (!TRACK_KEYS.some((k) => box[k] > 0)) { say('Nothing to submit yet.'); return; }
+    const day = trackDay.get(k0) || dayKey(new Date()), log = { ...logOf(it) }, prev = log[day] && typeof log[day] === 'object' ? log[day] : null, next = {};
+    for (const k of TRACK_KEYS) next[k] = (prev ? cleanN(prev[k]) : 0) + box[k];
+    const err = funnelErr(next); if (err) { say('Not submitted. ' + err); return; }
+    log[day] = next; it.log = log;
+    if (!it.vals || Array.isArray(it.vals)) it.vals = {};
+    for (const k of TRACK_KEYS) it.vals[k] = '';
+    trackUndo.set(k0, { day, box }); trackDay.delete(k0);
+    trackChanged(it, el, el.offsetHeight);
+  }
+  function undoTrack(it, el) {
+    const k0 = tkey(it), u = trackUndo.get(k0); if (!u) return;
+    const log = { ...logOf(it) }, cur = log[u.day];
+    if (cur && typeof cur === 'object') {
+      const back = {}; let any = false;
+      for (const k of TRACK_KEYS) { back[k] = Math.max(0, cleanN(cur[k]) - u.box[k]); if (back[k] > 0) any = true; }
+      if (any) log[u.day] = back; else delete log[u.day];
+    }
+    it.log = log;
+    const now = boxNums(it); if (!it.vals || Array.isArray(it.vals)) it.vals = {};
+    for (const k of TRACK_KEYS) { const n = now[k] + u.box[k]; it.vals[k] = n > 0 ? n.toLocaleString('en-US') : ''; }
+    trackUndo.delete(k0); if (u.day !== dayKey(new Date())) trackDay.set(k0, u.day);
+    trackChanged(it, el, el.offsetHeight);
+  }
+  // Two taps: × turns into "Delete?", a second tap within 4 seconds deletes that day
+  function deleteTrackDay(it, el, btn) {
+    const k0 = tkey(it), day = btn.dataset.dday;
+    if (trackDel.get(k0) !== day) {
+      trackDel.set(k0, day); btn.textContent = 'Delete?'; btn.classList.add('on');
+      setTimeout(() => {
+        if (trackDel.get(k0) !== day) return;
+        trackDel.delete(k0);
+        const b = btn.isConnected ? btn : (els.get(it.id) || document.createElement('i')).querySelector(`[data-dday="${day}"]`);
+        if (b) { b.textContent = '×'; b.classList.remove('on'); }
+      }, 4000);
+      return;
+    }
+    trackDel.delete(k0);
+    const log = { ...logOf(it) }; delete log[day]; it.log = log;
+    const u = trackUndo.get(k0); if (u && u.day === day) trackUndo.delete(k0);
+    trackChanged(it, el, el.offsetHeight);
+  }
 
   // ---------- info forms ----------
   let formCtx = null;
@@ -1942,7 +2107,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
       if (k === 'f') fit(true); else if (k === '=' || k === '+') zoomTo(c.x, c.y, view.z * 1.2); else if (k === '-' || k === '_') zoomTo(c.x, c.y, view.z / 1.2);
       return;
     }
-    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
     if (ae && ae.isContentEditable) {
       if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && !ae.closest('.sticky, .box'))) { e.preventDefault(); ae.blur(); }
       return;
