@@ -280,6 +280,8 @@ button { font: inherit; color: inherit; }
 .acts button[hidden] { display: none; }
 .acts .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
 .acts #bname { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts #renameinp { height: 36px; width: 240px; padding: 0 11px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 500; outline: none; user-select: text; -webkit-user-select: text; }
+.acts #renameinp[hidden] { display: none; }
 .menu { position: fixed; top: 62px; right: 14px; z-index: 21; padding: 6px; width: 300px; max-height: calc(100vh - 90px); overflow: auto; }
 .menu[hidden] { display: none; }
 .menu .mh { padding: 8px 12px 4px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -292,6 +294,9 @@ button { font: inherit; color: inherit; }
 .menu .bl .bo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .bl .bd { width: auto; flex: none; padding: 6px 10px; color: var(--soft); font-size: 15px; }
 .menu .bl .bd.arm { color: #fff; background: var(--ink); font-size: 12px; font-weight: 600; }
+.menu .bl .br { width: auto; flex: none; padding: 6px 8px; color: var(--soft); display: flex; align-items: center; }
+.menu .bl .br svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu .bl .br:hover { color: var(--ink); }
 .zoom { right: 14px; bottom: 14px; display: flex; align-items: center; gap: 2px; padding: 5px; }
 .zoom button { height: 34px; min-width: 34px; padding: 0 8px; font-size: 16px; }
 .zoom .pct { font-family: var(--mono); font-size: 12px; min-width: 52px; }
@@ -332,7 +337,7 @@ button { font: inherit; color: inherit; }
 .menu .acct { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 10px 12px 6px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .menu .acct span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .acct button { width: auto; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12.5px; }
-body.ro .tools, body.ro .lib, body.ro #undo, body.ro #redo, body.ro .acts .sep, body.ro #infobtn, body.ro #sharebtn, body.ro #newbtn,
+body.ro .tools, body.ro .lib, body.ro #undo, body.ro #redo, body.ro .acts .sep, body.ro #infobtn, body.ro #sharebtn, body.ro #newbtn, body.ro #renamebtn,
 body.ro .selbar, body.ro #selframe, body.ro .item .x, body.ro .fixbtn, body.ro .hint, body.ro .value, body.ro .inc, body.ro .track .logbar, body.ro .track .dx { display: none !important; }
 body.ro #vp, body.ro .item { cursor: grab; }
 
@@ -412,6 +417,8 @@ body.ro #vp, body.ro .item { cursor: grab; }
   <button type="button" id="infobtn" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M13.5 6.5l3 3"/></svg><span class="lbl" id="infolbl">Client info</span></button>
   <button type="button" id="sharebtn" hidden title="Share this canvas with someone's email"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><path d="M18.5 8v6M15.5 11h6"/></svg><span class="lbl">Share</span></button>
   <button type="button" id="newbtn" hidden title="New canvas" aria-label="New canvas" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" id="renamebtn" hidden title="Rename this canvas"><svg viewBox="0 0 24 24"><path d="M4 7V5h12v2"/><path d="M10 5v14"/><path d="M8 19h4"/><path d="M15.5 19.5l5-5a1.4 1.4 0 0 0-2-2l-5 5-.5 2.5z"/></svg><span class="lbl">Rename</span></button>
+  <input type="text" id="renameinp" hidden maxlength="80" spellcheck="false" autocomplete="off" aria-label="Canvas name" placeholder="Name this canvas">
   <button type="button" id="boardsbtn" aria-haspopup="true" aria-expanded="false" title="Your canvases"><span id="bname">Canvases</span><span aria-hidden="true">▾</span></button>
 </div>
 <div class="ui menu" id="menu" hidden></div>
@@ -829,7 +836,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
   addEventListener('pagehide', () => { flushSaves(); });
 
-  let state = { info: {}, items: [], links: [] }, kind = 'client';
+  let state = { info: {}, items: [], links: [] }, kind = 'client', renaming = false;
   let view = { x: 0, y: 0, z: 1 }, selItems = new Set(), selLinks = new Set(), tool = 'select', wire = null, spaceDown = false, shiftHeld = false;
   const els = new Map();
   const getItem = (id) => state.items.find((i) => i.id === id);
@@ -837,6 +844,9 @@ body.ro #vp, body.ro .item { cursor: grab; }
 
   function boardName() {
     const i = state.info || {};
+    // A name someone typed (Rename) wins for every kind of canvas. Stored in the canvas as info.title.
+    const custom = String(i.title || '').trim();
+    if (custom) return custom;
     if (kind === 'client') return (i.shop || '').trim() || 'Client plan';
     if (kind === 'hire') return (i.name || '').trim() ? `Hire: ${i.name.trim()}` : 'Cold caller hire';
     const b = store.boards[store.cur];
@@ -866,12 +876,14 @@ body.ro #vp, body.ro .item { cursor: grab; }
     $('sharebtn').hidden = !isOwner();
     $('newbtn').hidden = !staff;
     $('bname').textContent = boardName();
+    $('renamebtn').hidden = ro || renaming;
     $('infobtn').hidden = ro || kind === 'blank';
     $('infolbl').textContent = kind === 'hire' ? 'Hire info' : 'Client info';
     $('lib-client').hidden = kind === 'hire';
     $('value').hidden = kind !== 'client';
-    $('pilltxt').textContent = kind === 'hire' ? 'Cold calling' : kind === 'client' ? 'The plan' : 'Board';
-    document.title = (kind === 'hire' ? 'Cold calling' : 'The plan') + ' | Vyra';
+    const tracker = state.items.some((i) => i.type === 'track');
+    $('pilltxt').textContent = tracker ? 'KPI tracker' : kind === 'hire' ? 'Cold calling' : kind === 'client' ? 'The plan' : 'Board';
+    document.title = (tracker ? 'KPI tracker' : kind === 'hire' ? 'Cold calling' : 'The plan') + ' | Vyra';
   }
   function loadBoard(id, fresh) {
     const b = store.boards[id]; if (!b) return;
@@ -954,12 +966,12 @@ body.ro #vp, body.ro .item { cursor: grab; }
   }
   function recent(k) { const e = Object.entries(store.boards).filter(([, b]) => (!k || b.kind === k) && (!staff || b.mine)).sort((a, b) => b[1].updated - a[1].updated)[0]; return e ? e[0] : null; }
   async function fetchIndex() {
-    const { data, error } = await sb.from('plan_boards').select('id, owner_id, name, kind, updated_at').order('updated_at', { ascending: false });
+    const { data, error } = await sb.from('plan_boards').select('id, owner_id, name, kind, updated_at, items:data->items').order('updated_at', { ascending: false });
     if (error) throw error;
     // Which of the canvases shared with this email they're allowed to edit
     const { data: sh } = await sb.from('plan_board_shares').select('board_id, can_edit').eq('email', (me.email || '').toLowerCase());
     const ed = new Set((sh || []).filter((x) => x.can_edit).map((x) => x.board_id));
-    for (const r of data) store.boards[r.id] = Object.assign(store.boards[r.id] || {}, { kind: r.kind, name: r.name, updated: Date.parse(r.updated_at) || 0, mine: r.owner_id === me.id, editable: r.owner_id !== me.id && ed.has(r.id) });
+    for (const r of data) store.boards[r.id] = Object.assign(store.boards[r.id] || {}, { kind: r.kind, name: r.name, updated: Date.parse(r.updated_at) || 0, mine: r.owner_id === me.id, editable: r.owner_id !== me.id && ed.has(r.id), tracker: Array.isArray(r.items) && r.items.some((i) => i && i.type === 'track') });
   }
   // Canvases made before sign-in lived only in this browser. Move them into the account once.
   async function migrateLocal() {
@@ -1932,6 +1944,7 @@ body.ro #vp, body.ro .item { cursor: grab; }
     e.preventDefault(); if (!formCtx) return;
     const info = {}; for (const inp of $('m-fields').querySelectorAll('input')) info[inp.name] = inp.value.trim();
     const { kind: k, mode } = formCtx;
+    if (mode !== 'new' && state.info && String(state.info.title || '').trim()) info.title = state.info.title;   // keep a name they typed
     if (k === 'client') { info.mode = formMode; info.problems = [...$('m-extra').querySelectorAll('[data-pk][aria-pressed="true"]')].map((b) => b.dataset.pk); }
     closeForm();
     if (mode === 'new') createBoard(k, info);
@@ -1940,7 +1953,10 @@ body.ro #vp, body.ro .item { cursor: grab; }
   $('infobtn').addEventListener('click', () => openForm(kind === 'hire' ? 'hire' : 'client', 'edit'));
 
   // ---------- canvases menu (+ for a new one) ----------
-  const kindLabel = (k) => k === 'hire' ? 'Cold caller hire' : k === 'blank' ? 'Blank canvas' : 'Client plan';
+  // KPI trackers: the reps' ("Hire: Kyler · KPI tracker") and the owner's own. The open canvas is checked by its cards.
+  const isTracker = (b) => !!b && (!!b.tracker || /kpi tracker/i.test(b.name || '') || !!(b.data && Array.isArray(b.data.items) && b.data.items.some((i) => i && i.type === 'track')));
+  const kindLabel = (k, b) => isTracker(b) ? 'KPI tracker' : k === 'hire' ? 'Cold caller hire' : k === 'blank' ? 'Blank canvas' : 'Client plan';
+  const PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z"/></svg>';
   function ago(t) { const s = (Date.now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' d ago'; }
   let menuMode = 'list';
   function renderMenu() {
@@ -1953,9 +1969,14 @@ body.ro #vp, body.ro .item { cursor: grab; }
     }
     const all = Object.entries(store.boards).sort((a, b) => b[1].updated - a[1].updated);
     const mine = all.filter(([, b]) => b.mine), shared = all.filter(([, b]) => !b.mine);
-    const row = ([id, b]) => `<div class="bl${id === store.cur ? ' cur' : ''}"><button type="button" class="bo" data-open="${id}"><b>${esc(b.name || kindLabel(b.kind))}</b><small>${kindLabel(b.kind)}${b.mine ? '' : b.editable ? ' · you can edit' : ' · view only'} · ${ago(b.updated)}</small></button>${b.mine ? `<button type="button" class="bd" data-delb="${id}" aria-label="Delete ${esc(b.name)}">×</button>` : ''}</div>`;
-    menu.innerHTML = (mine.length ? '<div class="mh">Your canvases</div>' + mine.map(row).join('') : '')
-      + (shared.length ? '<div class="mh">Shared with you</div>' + shared.map(row).join('') : '')
+    // The owner's canvases, grouped: his own KPI tracker first, then the reps' trackers, client plans, everything else
+    const own = mine.filter(([, b]) => isTracker(b) && b.kind !== 'hire'), reps = mine.filter(([, b]) => isTracker(b) && b.kind === 'hire');
+    const plans = mine.filter(([, b]) => !isTracker(b) && b.kind === 'client'), rest = mine.filter(([, b]) => !isTracker(b) && b.kind !== 'client');
+    const row = ([id, b]) => `<div class="bl${id === store.cur ? ' cur' : ''}"><button type="button" class="bo" data-open="${id}"><b>${esc(b.name || kindLabel(b.kind, b))}</b><small>${kindLabel(b.kind, b)}${b.mine ? '' : b.editable ? ' · you can edit' : ' · view only'} · ${ago(b.updated)}</small></button>${b.mine || b.editable ? `<button type="button" class="br" data-ren="${id}" title="Rename" aria-label="Rename ${esc(b.name)}">${PEN}</button>` : ''}${b.mine ? `<button type="button" class="bd" data-delb="${id}" aria-label="Delete ${esc(b.name)}">×</button>` : ''}</div>`;
+    const sec = (title, list) => (list.length ? `<div class="mh">${title}</div>` + list.map(row).join('') : '');
+    menu.innerHTML = sec(own.length > 1 ? 'Your KPI trackers' : 'Your KPI tracker', own) + sec('Reps’ KPI trackers', reps) + sec('Client plans', plans)
+      + sec(own.length || reps.length || plans.length ? 'Other canvases' : 'Your canvases', rest)
+      + sec('Shared with you', shared)
       + (!mine.length && !shared.length ? '<div class="mh">No canvases yet</div>' : '')
       + `<div class="acct"><span>${esc(me.email)}</span><button type="button" data-signout>Sign out</button></div>`;
   }
@@ -1964,13 +1985,46 @@ body.ro #vp, body.ro .item { cursor: grab; }
   $('boardsbtn').addEventListener('click', (e) => { e.stopPropagation(); if (!menu.hidden && menuMode === 'list') closeMenu(); else openMenu('list'); });
   $('newbtn').addEventListener('click', (e) => { e.stopPropagation(); if (!menu.hidden && menuMode === 'new') closeMenu(); else openMenu('new'); });
   menu.addEventListener('click', async (e) => {
-    const n = e.target.closest('[data-new]'), o = e.target.closest('[data-open]'), d = e.target.closest('[data-delb]'), so = e.target.closest('[data-signout]');
+    const n = e.target.closest('[data-new]'), o = e.target.closest('[data-open]'), d = e.target.closest('[data-delb]'), so = e.target.closest('[data-signout]'), rn = e.target.closest('[data-ren]');
+    if (rn) { closeMenu(); if (rn.dataset.ren !== store.cur) { save(); flushSaves(); if (!(await openBoard(rn.dataset.ren))) return; } startRename(); return; }
     if (n) { closeMenu(); if (n.dataset.new === 'blank') createBoard('blank', {}); else openForm(n.dataset.new, 'new'); return; }
     if (o) { closeMenu(); if (o.dataset.open !== store.cur) { save(); flushSaves(); await openBoard(o.dataset.open); } return; }
     if (d) { if (!d.classList.contains('arm')) { d.classList.add('arm'); d.textContent = 'Delete?'; return; } await deleteBoard(d.dataset.delb); renderMenu(); return; }
     if (so) { closeMenu(); await flushSaves(); try { await sb.auth.signOut(); } catch (x) {} location.replace('/plan/'); }
   });
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('#menu, #boardsbtn, #newbtn')) closeMenu(); });
+
+  // ---------- renaming a canvas ----------
+  // The name is saved in the canvas (info.title), so it sticks for every kind and merges like any other change.
+  // Clearing it goes back to the automatic name (the shop, or "Hire: <name>").
+  function startRename() {
+    if (!canEdit() || renaming) return;
+    renaming = true;
+    const inp = $('renameinp');
+    inp.value = boardName(); inp.hidden = false; $('boardsbtn').hidden = true; $('renamebtn').hidden = true;
+    setTimeout(() => { inp.focus(); inp.select(); }, 0);
+  }
+  function finishRename(keep) {
+    if (!renaming) return;
+    renaming = false;
+    const inp = $('renameinp'), t = inp.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+    inp.hidden = true; $('boardsbtn').hidden = false;
+    if (keep && canEdit() && t !== boardName()) {
+      state.info = { ...(state.info || {}) };
+      const had = state.info.title; delete state.info.title;
+      const auto = boardName();
+      if (t && t !== auto) state.info.title = t; else if (!t && had === undefined) { updateChrome(); return; }
+      commit();
+    }
+    updateChrome();
+  }
+  $('renamebtn').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); startRename(); });
+  $('renameinp').addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); finishRename(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finishRename(false); }
+  });
+  $('renameinp').addEventListener('blur', () => finishRename(true));
 
   // ---------- share window ----------
   async function openShare() {
